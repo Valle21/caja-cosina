@@ -42,6 +42,13 @@
       font-size: clamp(1.5rem, 3vw, 2.2rem);
     }
 
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
     .tabs {
       display: flex;
       gap: 10px;
@@ -62,6 +69,27 @@
       background: var(--amber);
       color: #0f172a;
       border-color: var(--amber);
+    }
+
+    .btn-clear-all {
+      background: #7f1d1d;
+      color: #fecaca;
+      border: 1px solid #ef4444;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-clear-all:hover:not(:disabled) {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .btn-clear-all:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .summary-grid {
@@ -266,9 +294,12 @@
 <body>
   <div class="topbar">
     <h1 id="titulo-vista">👨‍🍳 Comandas Pendientes</h1>
-    <div class="tabs">
-      <button type="button" class="tab-btn active" id="tab-pendientes">Pendientes (0)</button>
-      <button type="button" class="tab-btn" id="tab-historial">Historial / Cuadre (0)</button>
+    <div class="toolbar-right">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tab-pendientes">Pendientes (0)</button>
+        <button type="button" class="tab-btn" id="tab-historial">Historial / Cuadre (0)</button>
+      </div>
+      <button type="button" class="btn-clear-all hidden" id="btn-clear-history">Borrar todo el historial</button>
     </div>
   </div>
 
@@ -278,7 +309,7 @@
       <div class="value" id="sum-total">$0</div>
     </div>
     <div class="summary-card">
-      <div class="label">Propinas (10%)</div>
+      <div class="label">Propinas</div>
       <div class="value" id="sum-propinas">$0</div>
     </div>
     <div class="summary-card">
@@ -313,7 +344,8 @@
       onSnapshot,
       doc,
       updateDoc,
-      deleteDoc
+      deleteDoc,
+      writeBatch
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const contenedor = document.getElementById("lista-comandas");
@@ -322,6 +354,7 @@
     const tituloEl = document.getElementById("titulo-vista");
     const tabPendientes = document.getElementById("tab-pendientes");
     const tabHistorial = document.getElementById("tab-historial");
+    const btnClearHistory = document.getElementById("btn-clear-history");
 
     let vistaActual = "pendiente";
     let expandedId = null;
@@ -384,6 +417,8 @@
 
       const esHistorial = vistaActual === "listo";
       resumenEl.classList.toggle("hidden", !esHistorial);
+      btnClearHistory.classList.toggle("hidden", !esHistorial);
+      btnClearHistory.disabled = historialDocs.length === 0;
       tituloEl.textContent = esHistorial ? "📋 Historial y Cuadre de Caja" : "👨‍🍳 Comandas Pendientes";
 
       const lista = esHistorial ? historialDocs : pendientesDocs;
@@ -479,6 +514,38 @@
         contenedor.appendChild(div);
       }
     }
+
+    btnClearHistory.addEventListener("click", async () => {
+      if (!historialDocs.length) return;
+      const count = historialDocs.length;
+      const ok1 = window.confirm(`¿Borrar TODO el historial (${count} pedidos listos)? Asegúrate de haber cuadrado la caja.`);
+      if (!ok1) return;
+      const ok2 = window.confirm("Confirmación final: esta acción eliminará permanentemente todos los pedidos del historial.");
+      if (!ok2) return;
+
+      btnClearHistory.disabled = true;
+      btnClearHistory.textContent = "Borrando...";
+
+      try {
+        const chunkSize = 400;
+        for (let i = 0; i < historialDocs.length; i += chunkSize) {
+          const batch = writeBatch(db);
+          const slice = historialDocs.slice(i, i + chunkSize);
+          for (const item of slice) {
+            batch.delete(doc(db, "pedidos", item.id));
+          }
+          await batch.commit();
+        }
+        expandedId = null;
+        syncBackdrop();
+      } catch (err) {
+        console.error("Error al borrar historial:", err);
+        alert("No se pudo borrar todo el historial. Revisa F12.");
+      } finally {
+        btnClearHistory.textContent = "Borrar todo el historial";
+        render();
+      }
+    });
 
     tabPendientes.addEventListener("click", () => {
       vistaActual = "pendiente";
