@@ -5,23 +5,182 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cocina - Comandas</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; padding: 20px; background: #0f172a; color: #f8fafc; }
-    h1 { text-align: center; margin-bottom: 24px; }
-    #lista-comandas { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
-    .ticket { background: #1e293b; border-left: 6px solid #f59e0b; padding: 16px; border-radius: 10px; display: flex; flex-direction: column; justify-content: space-between; }
-    .ticket h2 { margin: 0 0 6px; color: #fbbf24; font-size: 18px; }
-    .meta { font-size: 13px; color: #94a3b8; margin-bottom: 12px; }
-    .items { list-style: none; padding: 0; margin: 0 0 12px; font-size: 16px; line-height: 1.5; }
-    .items li { padding: 4px 0; border-bottom: 1px solid #334155; }
-    .total { font-weight: 700; color: #e2e8f0; margin-bottom: 10px; }
-    .notas { background: #334155; padding: 8px; border-radius: 6px; font-size: 14px; color: #fde68a; margin-bottom: 12px; }
-    button { width: 100%; padding: 11px; background: #16a34a; color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
-    button:hover { background: #15803d; }
-    .vacio { grid-column: 1 / -1; text-align: center; color: #64748b; font-size: 18px; padding: 40px; }
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --amber: #f59e0b;
+      --amber-soft: #fbbf24;
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --muted: #94a3b8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: #f8fafc;
+    }
+
+    h1 {
+      text-align: center;
+      margin: 0 0 24px;
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+    }
+
+    #lista-comandas {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .ticket {
+      background: var(--card);
+      border-left: 8px solid var(--amber);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .ticket-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ticket h2 {
+      margin: 0 0 6px;
+      color: var(--amber-soft);
+      font-size: 1.75rem;
+      line-height: 1.15;
+      word-break: break-word;
+    }
+
+    .meta {
+      font-size: 1rem;
+      color: var(--muted);
+    }
+
+    .btn-expand {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-expand:hover { background: #475569; }
+
+    .items {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 1.35rem;
+      line-height: 1.45;
+    }
+
+    .items li {
+      padding: 9px 0;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      gap: 10px;
+    }
+
+    .items li:last-child { border-bottom: none; }
+
+    .qty-badge {
+      color: var(--amber-soft);
+      font-weight: 800;
+      min-width: 42px;
+    }
+
+    .total {
+      font-weight: 800;
+      color: #e2e8f0;
+      font-size: 1.2rem;
+    }
+
+    .notas {
+      background: #334155;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 1.15rem;
+      color: #fde68a;
+      line-height: 1.35;
+    }
+
+    .btn-done {
+      width: 100%;
+      padding: 15px;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-done:hover { background: var(--green-dark); }
+
+    .vacio {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: #64748b;
+      font-size: 1.35rem;
+      padding: 48px 16px;
+    }
+
+    /* Estado extendido (pantalla completa / modal de cocina) */
+    .ticket.expanded {
+      position: fixed;
+      inset: 18px;
+      z-index: 999;
+      max-width: 960px;
+      margin: 0 auto;
+      overflow-y: auto;
+      border-left-width: 12px;
+      padding: 32px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+    }
+
+    .ticket.expanded h2 { font-size: clamp(2rem, 4vw, 3.1rem); }
+    .ticket.expanded .meta { font-size: 1.3rem; }
+    .ticket.expanded .items { font-size: clamp(1.5rem, 2.6vw, 2.2rem); }
+    .ticket.expanded .notas { font-size: 1.45rem; padding: 16px 20px; }
+    .ticket.expanded .total { font-size: 1.55rem; }
+    .ticket.expanded .btn-done { padding: 20px; font-size: 1.4rem; }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      z-index: 990;
+      display: none;
+    }
+
+    .backdrop.active { display: block; }
   </style>
 </head>
 <body>
   <h1>👨‍🍳 Comandas Pendientes</h1>
+  <div id="backdrop" class="backdrop"></div>
   <div id="lista-comandas">
     <p class="vacio">Esperando comandas...</p>
   </div>
@@ -31,53 +190,112 @@
     import { collection, query, where, orderBy, onSnapshot, doc, updateDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const contenedor = document.getElementById("lista-comandas");
+    const backdrop = document.getElementById("backdrop");
+    let expandedId = null;
+
     const q = query(
       collection(db, "pedidos"),
       where("status", "==", "pendiente"),
       orderBy("createdAt", "asc")
     );
 
-    const formatoCLP = new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", maximumFractionDigits: 0 });
+    const formatoCLP = new Intl.NumberFormat("es-CL", {
+      style: "currency",
+      currency: "CLP",
+      maximumFractionDigits: 0
+    });
+
+    function syncBackdrop() {
+      backdrop.classList.toggle("active", Boolean(expandedId));
+    }
+
+    backdrop.addEventListener("click", () => {
+      expandedId = null;
+      document.querySelectorAll(".ticket.expanded").forEach((el) => {
+        el.classList.remove("expanded");
+        const btn = el.querySelector(".btn-expand");
+        if (btn) btn.textContent = "Expandir";
+      });
+      syncBackdrop();
+    });
 
     onSnapshot(q, (snapshot) => {
       contenedor.innerHTML = "";
+      const activeIds = new Set();
 
       if (snapshot.empty) {
+        expandedId = null;
+        syncBackdrop();
         contenedor.innerHTML = '<p class="vacio">✅ No hay comandas pendientes.</p>';
         return;
       }
 
       snapshot.forEach((documento) => {
+        activeIds.add(documento.id);
         const data = documento.data();
         const hora = data.createdAt?.toDate
           ? data.createdAt.toDate().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })
           : "Ahora";
 
+        const nombrePedido = (data.customerName || "").trim() || `Pedido #${documento.id.slice(-5)}`;
+        const isExpanded = expandedId === documento.id;
+
         const itemsHtml = Array.isArray(data.items)
-          ? data.items.map((it) => `<li><strong>${it.qty || 1}x</strong> ${it.name || it.id || "Ítem"}</li>`).join("")
+          ? data.items.map((it) => `
+              <li>
+                <span class="qty-badge">${it.qty || 1}x</span>
+                <span>${it.name || it.id || "Ítem"}</span>
+              </li>
+            `).join("")
           : "";
 
         const totalTexto = typeof data.total === "number" ? formatoCLP.format(data.total) : "";
 
         const div = document.createElement("div");
-        div.className = "ticket";
+        div.className = `ticket${isExpanded ? " expanded" : ""}`;
+        div.dataset.id = documento.id;
         div.innerHTML = `
           <div>
-            <h2>Pedido #${documento.id.slice(-5)}</h2>
-            <div class="meta">${data.paymentMethod || "Sin pago"} • ${hora}</div>
+            <div class="ticket-top">
+              <div>
+                <h2>${nombrePedido}</h2>
+                <div class="meta">${data.paymentMethod || "Sin pago"} • ${hora}</div>
+              </div>
+              <button type="button" class="btn-expand">${isExpanded ? "Reducir" : "Expandir"}</button>
+            </div>
             <ul class="items">${itemsHtml}</ul>
             ${totalTexto ? `<div class="total">Total: ${totalTexto}</div>` : ""}
             ${data.notes ? `<div class="notas"><strong>Nota:</strong> ${data.notes}</div>` : ""}
           </div>
-          <button data-id="${documento.id}">Marcar Listo</button>
+          <button type="button" class="btn-done">Marcar Listo</button>
         `;
 
-        div.querySelector("button").addEventListener("click", async () => {
+        div.querySelector(".btn-expand").addEventListener("click", () => {
+          expandedId = expandedId === documento.id ? null : documento.id;
+          document.querySelectorAll(".ticket").forEach((card) => {
+            const match = card.dataset.id === expandedId;
+            card.classList.toggle("expanded", match);
+            const b = card.querySelector(".btn-expand");
+            if (b) b.textContent = match ? "Reducir" : "Expandir";
+          });
+          syncBackdrop();
+        });
+
+        div.querySelector(".btn-done").addEventListener("click", async () => {
+          if (expandedId === documento.id) {
+            expandedId = null;
+            syncBackdrop();
+          }
           await updateDoc(doc(db, "pedidos", documento.id), { status: "listo" });
         });
 
         contenedor.appendChild(div);
       });
+
+      if (expandedId && !activeIds.has(expandedId)) {
+        expandedId = null;
+        syncBackdrop();
+      }
     }, (error) => {
       console.error("Error en cocina:", error);
       contenedor.innerHTML = `<p class="vacio">⚠️ Error al cargar comandas. Revisa F12.</p>`;
