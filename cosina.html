@@ -3,303 +3,519 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cocina - Comandas</title>
+  <title>Mini panqueques — Pedido</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-border: #334155;
-      --amber: #f59e0b;
-      --amber-soft: #fbbf24;
+      --bg: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
       --green: #16a34a;
       --green-dark: #15803d;
-      --muted: #94a3b8;
+      --bar-bg: rgba(255, 255, 255, 0.96);
     }
 
-    *, *::before, *::after { box-sizing: border-box; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
-      font-family: system-ui, -apple-system, sans-serif;
       margin: 0;
-      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
-      color: #f8fafc;
+      color: var(--text);
+      padding-bottom: 162px;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 18px 24px;
     }
 
     h1 {
-      text-align: center;
-      margin: 0 0 24px;
-      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin: 0 0 14px;
+      color: var(--muted);
     }
 
-    #lista-comandas {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-      gap: 20px;
-      align-items: start;
+    h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 22px 0 10px;
+      color: var(--text);
     }
 
-    .ticket {
-      background: var(--card);
-      border-left: 8px solid var(--amber);
-      border-radius: 14px;
-      padding: 22px;
+    .field-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .field-input::placeholder {
+      color: #9ca3af;
+    }
+
+    .item-row {
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .ticket-top {
-      display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid #f3f4f6;
     }
 
-    .ticket h2 {
-      margin: 0 0 6px;
-      color: var(--amber-soft);
-      font-size: 1.75rem;
-      line-height: 1.15;
-      word-break: break-word;
+    .item-name {
+      font-size: 1.05rem;
+      font-weight: 500;
+      line-height: 1.25;
     }
 
-    .meta {
+    .item-price {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-step {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 1.15rem;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .btn-step.plus {
+      border-color: var(--green);
+      background: var(--green);
+      color: #fff;
+    }
+
+    .btn-step.plus:active {
+      background: var(--green-dark);
+    }
+
+    .qty {
+      min-width: 18px;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .qty.active {
+      color: var(--text);
+    }
+
+    .section-block {
+      margin-top: 22px;
+    }
+
+    .payment-group {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 18px;
+      margin-top: 10px;
+    }
+
+    .check-label,
+    .radio-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 1.05rem;
+      cursor: pointer;
+    }
+
+    .check-label input,
+    .radio-label input {
+      accent-color: #111827;
+      width: 20px;
+      height: 20px;
+      margin: 0;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 86px;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--text);
+      resize: vertical;
+    }
+
+    textarea::placeholder {
+      color: #9ca3af;
+    }
+
+    .checkout-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bar-bg);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 12px 18px 16px;
+    }
+
+    .checkout-inner {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .summary-line {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .summary-count {
       font-size: 1rem;
       color: var(--muted);
     }
 
-    .btn-expand {
-      background: #334155;
-      color: #f8fafc;
-      border: 1px solid #475569;
-      border-radius: 10px;
-      padding: 9px 13px;
-      font-size: 0.95rem;
+    .summary-breakdown {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .summary-total-wrap {
+      text-align: right;
+    }
+
+    .summary-label {
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      color: var(--text);
+      display: block;
+    }
+
+    .summary-total {
+      font-size: 1.55rem;
       font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
+      color: var(--green);
+      line-height: 1.1;
     }
 
-    .btn-expand:hover { background: #475569; }
-
-    .items {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      font-size: 1.35rem;
-      line-height: 1.45;
-    }
-
-    .items li {
-      padding: 9px 0;
-      border-bottom: 1px solid var(--card-border);
-      display: flex;
+    .actions {
+      display: grid;
+      grid-template-columns: auto 1fr;
       gap: 10px;
     }
 
-    .items li:last-child { border-bottom: none; }
-
-    .qty-badge {
-      color: var(--amber-soft);
-      font-weight: 800;
-      min-width: 42px;
-    }
-
-    .total {
-      font-weight: 800;
-      color: #e2e8f0;
-      font-size: 1.2rem;
-    }
-
-    .notas {
-      background: #334155;
+    .btn-clear {
       padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 1.15rem;
-      color: #fde68a;
-      line-height: 1.35;
-    }
-
-    .btn-done {
-      width: 100%;
-      padding: 15px;
-      background: var(--green);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      font-size: 1.15rem;
-      font-weight: 800;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 600;
       cursor: pointer;
     }
 
-    .btn-done:hover { background: var(--green-dark); }
+    .btn-send {
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: none;
+      background: var(--green);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
 
-    .vacio {
-      grid-column: 1 / -1;
+    .btn-send:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin-top: 8px;
+      font-size: 0.9rem;
       text-align: center;
-      color: #64748b;
-      font-size: 1.35rem;
-      padding: 48px 16px;
+      color: var(--green-dark);
+      min-height: 1.2em;
     }
-
-    /* Estado extendido (pantalla completa / modal de cocina) */
-    .ticket.expanded {
-      position: fixed;
-      inset: 18px;
-      z-index: 999;
-      max-width: 960px;
-      margin: 0 auto;
-      overflow-y: auto;
-      border-left-width: 12px;
-      padding: 32px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
-    }
-
-    .ticket.expanded h2 { font-size: clamp(2rem, 4vw, 3.1rem); }
-    .ticket.expanded .meta { font-size: 1.3rem; }
-    .ticket.expanded .items { font-size: clamp(1.5rem, 2.6vw, 2.2rem); }
-    .ticket.expanded .notas { font-size: 1.45rem; padding: 16px 20px; }
-    .ticket.expanded .total { font-size: 1.55rem; }
-    .ticket.expanded .btn-done { padding: 20px; font-size: 1.4rem; }
-
-    .backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      z-index: 990;
-      display: none;
-    }
-
-    .backdrop.active { display: block; }
   </style>
 </head>
 <body>
-  <h1>👨‍🍳 Comandas Pendientes</h1>
-  <div id="backdrop" class="backdrop"></div>
-  <div id="lista-comandas">
-    <p class="vacio">Esperando comandas...</p>
-  </div>
+  <main class="container">
+    <h1>Mini panqueques</h1>
+
+    <section class="section-block" style="margin-top: 0;">
+      <h2 style="margin-top: 0;">Nombre del pedido</h2>
+      <input
+        type="text"
+        id="cliente-nombre"
+        class="field-input"
+        placeholder="Ej.: Camila, Mesa 2, Pedido verde..."
+        autocomplete="off"
+      />
+    </section>
+
+    <h2>Carta</h2>
+    <div id="menu-items"></div>
+
+    <h2>Promociones</h2>
+    <div id="promo-items"></div>
+
+    <section class="section-block">
+      <h2>Forma de pago</h2>
+      <div class="payment-group">
+        <label class="radio-label">
+          <input type="radio" name="pago" value="Efectivo" checked />
+          Efectivo
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="pago" value="Transferencia" />
+          Transferencia
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="pago" value="Débito" />
+          Débito
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="pago" value="Crédito" />
+          Crédito
+        </label>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <h2>Propina</h2>
+      <label class="check-label">
+        <input type="checkbox" id="propina-10" />
+        Incluir propina sugerida (10%)
+      </label>
+    </section>
+
+    <section class="section-block">
+      <h2>Observaciones</h2>
+      <textarea
+        id="observaciones"
+        placeholder="Ej.: sin azúcar, leche sin lactosa..."
+      ></textarea>
+    </section>
+  </main>
+
+  <footer class="checkout-bar">
+    <div class="checkout-inner">
+      <div class="summary-line">
+        <div>
+          <div class="summary-count" id="count-label">Productos: 0</div>
+          <div class="summary-breakdown" id="breakdown-label">Subtotal: \$0 • Propina: \$0</div>
+        </div>
+        <div class="summary-total-wrap">
+          <span class="summary-label">TOTAL</span>
+          <span class="summary-total" id="total-label">\$0</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn-clear" id="btn-clear">Limpiar pedido</button>
+        <button type="button" class="btn-send" id="btn-send" disabled>Enviar a cocina</button>
+      </div>
+      <div class="status" id="status-msg"></div>
+    </div>
+  </footer>
 
   <script type="module">
-    import { db } from "./firebase-config.js";
-    import { collection, query, where, orderBy, onSnapshot, doc, updateDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const contenedor = document.getElementById("lista-comandas");
-    const backdrop = document.getElementById("backdrop");
-    let expandedId = null;
+    const firebaseConfig = {
+      apiKey: "AIzaSyAHYtFIYTe7SNWAHDmxYiYCxwNWi2JjC2I",
+      authDomain: "caja-cocina-728af.firebaseapp.com",
+      projectId: "caja-cocina-728af",
+      storageBucket: "caja-cocina-728af.firebasestorage.app",
+      messagingSenderId: "228843746838",
+      appId: "1:228843746838:web:d67222f34e376186a22737",
+      measurementId: "G-G5BNX3B070"
+    };
 
-    const q = query(
-      collection(db, "pedidos"),
-      where("status", "==", "pendiente"),
-      orderBy("createdAt", "asc")
-    );
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
 
-    const formatoCLP = new Intl.NumberFormat("es-CL", {
+    const MENU = [
+      { id: "azucar-flor", name: "Panqueque azúcar flor", price: 3700, section: "menu" },
+      { id: "dulce-leche", name: "Panqueque dulce de leche", price: 3900, section: "menu" },
+      { id: "chocolate", name: "Panqueque chocolate", price: 3900, section: "menu" },
+      { id: "caramelo", name: "Panqueque caramelo", price: 3900, section: "menu" },
+      { id: "frutilla", name: "Panqueque frutilla", price: 4200, section: "menu" },
+      { id: "arandano-platano", name: "Panqueque arándano-plátano", price: 4400, section: "menu" },
+      { id: "frutilla-platano", name: "Panqueque frutilla-plátano", price: 4400, section: "menu" },
+      { id: "oferta-dia", name: "Oferta del día", price: 4990, section: "promo" }
+    ];
+
+    const quantities = Object.fromEntries(MENU.map((item) => [item.id, 0]));
+    const fmtCLP = new Intl.NumberFormat("es-CL", {
       style: "currency",
       currency: "CLP",
       maximumFractionDigits: 0
     });
 
-    function syncBackdrop() {
-      backdrop.classList.toggle("active", Boolean(expandedId));
+    function renderList(containerId, items) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = items.map((item) => `
+        <div class="item-row">
+          <div>
+            <div class="item-name">${item.name}</div>
+            <div class="item-price">${fmtCLP.format(item.price)}</div>
+          </div>
+          <div class="stepper">
+            <button type="button" class="btn-step" data-action="dec" data-id="${item.id}" aria-label="Restar ${item.name}">−</button>
+            <span class="qty" id="qty-${item.id}">0</span>
+            <button type="button" class="btn-step plus" data-action="inc" data-id="${item.id}" aria-label="Sumar ${item.name}">+</button>
+          </div>
+        </div>
+      `).join("");
     }
 
-    backdrop.addEventListener("click", () => {
-      expandedId = null;
-      document.querySelectorAll(".ticket.expanded").forEach((el) => {
-        el.classList.remove("expanded");
-        const btn = el.querySelector(".btn-expand");
-        if (btn) btn.textContent = "Expandir";
-      });
-      syncBackdrop();
+    function getTotals() {
+      let totalCount = 0;
+      let subtotal = 0;
+
+      for (const item of MENU) {
+        const q = quantities[item.id];
+        totalCount += q;
+        subtotal += q * item.price;
+      }
+
+      const tipIncluded = document.getElementById("propina-10").checked;
+      const tipAmount = tipIncluded ? Math.round(subtotal * 0.1) : 0;
+      const total = subtotal + tipAmount;
+
+      return { totalCount, subtotal, tipIncluded, tipAmount, total };
+    }
+
+    function updateSummary() {
+      const { totalCount, subtotal, tipAmount, total } = getTotals();
+
+      for (const item of MENU) {
+        const q = quantities[item.id];
+        const qtyEl = document.getElementById(`qty-${item.id}`);
+        qtyEl.textContent = q;
+        qtyEl.classList.toggle("active", q > 0);
+      }
+
+      document.getElementById("count-label").textContent = `Productos: ${totalCount}`;
+      document.getElementById("breakdown-label").textContent = `Subtotal: ${fmtCLP.format(subtotal)} • Propina: ${fmtCLP.format(tipAmount)}`;
+      document.getElementById("total-label").textContent = fmtCLP.format(total);
+      document.getElementById("btn-send").disabled = totalCount === 0;
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".btn-step");
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      if (action === "inc") quantities[id] += 1;
+      if (action === "dec") quantities[id] = Math.max(0, quantities[id] - 1);
+      updateSummary();
     });
 
-    onSnapshot(q, (snapshot) => {
-      contenedor.innerHTML = "";
-      const activeIds = new Set();
+    document.getElementById("propina-10").addEventListener("change", updateSummary);
 
-      if (snapshot.empty) {
-        expandedId = null;
-        syncBackdrop();
-        contenedor.innerHTML = '<p class="vacio">✅ No hay comandas pendientes.</p>';
+    document.getElementById("btn-clear").addEventListener("click", () => {
+      for (const id of Object.keys(quantities)) quantities[id] = 0;
+      document.getElementById("cliente-nombre").value = "";
+      document.getElementById("propina-10").checked = false;
+      document.getElementById("observaciones").value = "";
+      document.getElementById("status-msg").textContent = "";
+      updateSummary();
+    });
+
+    document.getElementById("btn-send").addEventListener("click", async () => {
+      const customerName = document.getElementById("cliente-nombre").value.trim();
+      const statusEl = document.getElementById("status-msg");
+
+      if (!customerName) {
+        statusEl.style.color = "#b91c1c";
+        statusEl.textContent = "Escribe un nombre para el pedido antes de enviar.";
+        document.getElementById("cliente-nombre").focus();
         return;
       }
 
-      snapshot.forEach((documento) => {
-        activeIds.add(documento.id);
-        const data = documento.data();
-        const hora = data.createdAt?.toDate
-          ? data.createdAt.toDate().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })
-          : "Ahora";
+      const items = MENU
+        .filter((item) => quantities[item.id] > 0)
+        .map((item) => ({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          qty: quantities[item.id]
+        }));
 
-        const nombrePedido = (data.customerName || "").trim() || `Pedido #${documento.id.slice(-5)}`;
-        const isExpanded = expandedId === documento.id;
+      if (!items.length) return;
 
-        const itemsHtml = Array.isArray(data.items)
-          ? data.items.map((it) => `
-              <li>
-                <span class="qty-badge">${it.qty || 1}x</span>
-                <span>${it.name || it.id || "Ítem"}</span>
-              </li>
-            `).join("")
-          : "";
+      const paymentMethod = document.querySelector('input[name="pago"]:checked').value;
+      const notes = document.getElementById("observaciones").value.trim();
+      const { subtotal, tipIncluded, tipAmount, total } = getTotals();
 
-        const totalTexto = typeof data.total === "number" ? formatoCLP.format(data.total) : "";
+      const sendBtn = document.getElementById("btn-send");
+      sendBtn.disabled = true;
+      statusEl.style.color = "#15803d";
+      statusEl.textContent = "Enviando pedido...";
 
-        const div = document.createElement("div");
-        div.className = `ticket${isExpanded ? " expanded" : ""}`;
-        div.dataset.id = documento.id;
-        div.innerHTML = `
-          <div>
-            <div class="ticket-top">
-              <div>
-                <h2>${nombrePedido}</h2>
-                <div class="meta">${data.paymentMethod || "Sin pago"} • ${hora}</div>
-              </div>
-              <button type="button" class="btn-expand">${isExpanded ? "Reducir" : "Expandir"}</button>
-            </div>
-            <ul class="items">${itemsHtml}</ul>
-            ${totalTexto ? `<div class="total">Total: ${totalTexto}</div>` : ""}
-            ${data.notes ? `<div class="notas"><strong>Nota:</strong> ${data.notes}</div>` : ""}
-          </div>
-          <button type="button" class="btn-done">Marcar Listo</button>
-        `;
-
-        div.querySelector(".btn-expand").addEventListener("click", () => {
-          expandedId = expandedId === documento.id ? null : documento.id;
-          document.querySelectorAll(".ticket").forEach((card) => {
-            const match = card.dataset.id === expandedId;
-            card.classList.toggle("expanded", match);
-            const b = card.querySelector(".btn-expand");
-            if (b) b.textContent = match ? "Reducir" : "Expandir";
-          });
-          syncBackdrop();
+      try {
+        await addDoc(collection(db, "pedidos"), {
+          customerName,
+          items,
+          paymentMethod,
+          notes,
+          subtotal,
+          tipIncluded,
+          tipAmount,
+          total,
+          status: "pendiente",
+          createdAt: serverTimestamp()
         });
 
-        div.querySelector(".btn-done").addEventListener("click", async () => {
-          if (expandedId === documento.id) {
-            expandedId = null;
-            syncBackdrop();
-          }
-          await updateDoc(doc(db, "pedidos", documento.id), { status: "listo" });
-        });
-
-        contenedor.appendChild(div);
-      });
-
-      if (expandedId && !activeIds.has(expandedId)) {
-        expandedId = null;
-        syncBackdrop();
+        for (const id of Object.keys(quantities)) quantities[id] = 0;
+        document.getElementById("cliente-nombre").value = "";
+        document.getElementById("propina-10").checked = false;
+        document.getElementById("observaciones").value = "";
+        updateSummary();
+        statusEl.style.color = "#15803d";
+        statusEl.textContent = `Pedido de ${customerName} enviado a cocina.`;
+      } catch (err) {
+        console.error(err);
+        statusEl.style.color = "#b91c1c";
+        statusEl.textContent = "Error al enviar. Revisa las reglas de Firestore.";
+        sendBtn.disabled = false;
       }
-    }, (error) => {
-      console.error("Error en cocina:", error);
-      contenedor.innerHTML = `<p class="vacio">⚠️ Error al cargar comandas. Revisa F12.</p>`;
     });
+
+    renderList("menu-items", MENU.filter((i) => i.section === "menu"));
+    renderList("promo-items", MENU.filter((i) => i.section === "promo"));
+    updateSummary();
   </script>
 </body>
 </html>
