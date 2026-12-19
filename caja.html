@@ -25,7 +25,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 132px;
+      padding-bottom: 162px;
     }
 
     .container {
@@ -138,6 +138,7 @@
       margin-top: 10px;
     }
 
+    .check-label,
     .radio-label {
       display: flex;
       align-items: center;
@@ -146,6 +147,7 @@
       cursor: pointer;
     }
 
+    .check-label input,
     .radio-label input {
       accent-color: #111827;
       width: 20px;
@@ -188,14 +190,21 @@
 
     .summary-line {
       display: flex;
-      align-items: baseline;
+      align-items: flex-end;
       justify-content: space-between;
+      gap: 12px;
       margin-bottom: 10px;
     }
 
     .summary-count {
-      font-size: 1.05rem;
+      font-size: 1rem;
       color: var(--muted);
+    }
+
+    .summary-breakdown {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
     }
 
     .summary-total-wrap {
@@ -302,6 +311,14 @@
     </section>
 
     <section class="section-block">
+      <h2>Propina</h2>
+      <label class="check-label">
+        <input type="checkbox" id="propina-10" />
+        Incluir propina sugerida (10%)
+      </label>
+    </section>
+
+    <section class="section-block">
       <h2>Observaciones</h2>
       <textarea
         id="observaciones"
@@ -313,7 +330,10 @@
   <footer class="checkout-bar">
     <div class="checkout-inner">
       <div class="summary-line">
-        <span class="summary-count" id="count-label">Productos: 0</span>
+        <div>
+          <div class="summary-count" id="count-label">Productos: 0</div>
+          <div class="summary-breakdown" id="breakdown-label">Subtotal: $0 • Propina: $0</div>
+        </div>
         <div class="summary-total-wrap">
           <span class="summary-label">TOTAL</span>
           <span class="summary-total" id="total-label">$0</span>
@@ -379,21 +399,36 @@
       `).join("");
     }
 
-    function updateSummary() {
+    function getTotals() {
       let totalCount = 0;
-      let totalPrice = 0;
+      let subtotal = 0;
 
       for (const item of MENU) {
         const q = quantities[item.id];
         totalCount += q;
-        totalPrice += q * item.price;
+        subtotal += q * item.price;
+      }
+
+      const tipIncluded = document.getElementById("propina-10").checked;
+      const tipAmount = tipIncluded ? Math.round(subtotal * 0.1) : 0;
+      const total = subtotal + tipAmount;
+
+      return { totalCount, subtotal, tipIncluded, tipAmount, total };
+    }
+
+    function updateSummary() {
+      const { totalCount, subtotal, tipAmount, total } = getTotals();
+
+      for (const item of MENU) {
+        const q = quantities[item.id];
         const qtyEl = document.getElementById(`qty-${item.id}`);
         qtyEl.textContent = q;
         qtyEl.classList.toggle("active", q > 0);
       }
 
       document.getElementById("count-label").textContent = `Productos: ${totalCount}`;
-      document.getElementById("total-label").textContent = fmtCLP.format(totalPrice);
+      document.getElementById("breakdown-label").textContent = `Subtotal: ${fmtCLP.format(subtotal)} • Propina: ${fmtCLP.format(tipAmount)}`;
+      document.getElementById("total-label").textContent = fmtCLP.format(total);
       document.getElementById("btn-send").disabled = totalCount === 0;
     }
 
@@ -407,9 +442,12 @@
       updateSummary();
     });
 
+    document.getElementById("propina-10").addEventListener("change", updateSummary);
+
     document.getElementById("btn-clear").addEventListener("click", () => {
       for (const id of Object.keys(quantities)) quantities[id] = 0;
       document.getElementById("cliente-nombre").value = "";
+      document.getElementById("propina-10").checked = false;
       document.getElementById("observaciones").value = "";
       document.getElementById("status-msg").textContent = "";
       updateSummary();
@@ -439,7 +477,7 @@
 
       const paymentMethod = document.querySelector('input[name="pago"]:checked').value;
       const notes = document.getElementById("observaciones").value.trim();
-      const total = items.reduce((acc, i) => acc + i.price * i.qty, 0);
+      const { subtotal, tipIncluded, tipAmount, total } = getTotals();
 
       const sendBtn = document.getElementById("btn-send");
       sendBtn.disabled = true;
@@ -452,6 +490,9 @@
           items,
           paymentMethod,
           notes,
+          subtotal,
+          tipIncluded,
+          tipAmount,
           total,
           status: "pendiente",
           createdAt: serverTimestamp()
@@ -459,6 +500,7 @@
 
         for (const id of Object.keys(quantities)) quantities[id] = 0;
         document.getElementById("cliente-nombre").value = "";
+        document.getElementById("propina-10").checked = false;
         document.getElementById("observaciones").value = "";
         updateSummary();
         statusEl.style.color = "#15803d";
