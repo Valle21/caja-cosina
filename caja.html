@@ -15,7 +15,7 @@
       --bar-bg: rgba(255, 255, 255, 0.96);
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
@@ -46,6 +46,21 @@
       font-weight: 600;
       margin: 22px 0 10px;
       color: var(--text);
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .field-input::placeholder {
+      color: #9ca3af;
     }
 
     .item-row {
@@ -117,9 +132,9 @@
     }
 
     .payment-group {
-      display: flex;
-      align-items: center;
-      gap: 24px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 18px;
       margin-top: 10px;
     }
 
@@ -127,7 +142,7 @@
       display: flex;
       align-items: center;
       gap: 9px;
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       cursor: pointer;
     }
 
@@ -246,6 +261,19 @@
 <body>
   <main class="container">
     <h1>Mini panqueques</h1>
+
+    <section class="section-block" style="margin-top: 0;">
+      <h2 style="margin-top: 0;">Nombre del pedido</h2>
+      <input
+        type="text"
+        id="cliente-nombre"
+        class="field-input"
+        placeholder="Ej.: Camila, Mesa 2, Pedido verde..."
+        autocomplete="off"
+      />
+    </section>
+
+    <h2>Carta</h2>
     <div id="menu-items"></div>
 
     <h2>Promociones</h2>
@@ -261,6 +289,14 @@
         <label class="radio-label">
           <input type="radio" name="pago" value="Transferencia" />
           Transferencia
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="pago" value="Débito" />
+          Débito
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="pago" value="Crédito" />
+          Crédito
         </label>
       </div>
     </section>
@@ -295,14 +331,14 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // Reemplaza estos valores con los de tu app web en Firebase (proyecto caja-cocina-728af)
     const firebaseConfig = {
-      apiKey: "TU_API_KEY",
+      apiKey: "AIzaSyAHYtFIYTe7SNWAHDmxYiYCxwNWi2JjC2I",
       authDomain: "caja-cocina-728af.firebaseapp.com",
       projectId: "caja-cocina-728af",
-      storageBucket: "caja-cocina-728af.appspot.com",
-      messagingSenderId: "TU_SENDER_ID",
-      appId: "TU_APP_ID"
+      storageBucket: "caja-cocina-728af.firebasestorage.app",
+      messagingSenderId: "228843746838",
+      appId: "1:228843746838:web:d67222f34e376186a22737",
+      measurementId: "G-G5BNX3B070"
     };
 
     const app = initializeApp(firebaseConfig);
@@ -373,12 +409,23 @@
 
     document.getElementById("btn-clear").addEventListener("click", () => {
       for (const id of Object.keys(quantities)) quantities[id] = 0;
+      document.getElementById("cliente-nombre").value = "";
       document.getElementById("observaciones").value = "";
       document.getElementById("status-msg").textContent = "";
       updateSummary();
     });
 
     document.getElementById("btn-send").addEventListener("click", async () => {
+      const customerName = document.getElementById("cliente-nombre").value.trim();
+      const statusEl = document.getElementById("status-msg");
+
+      if (!customerName) {
+        statusEl.style.color = "#b91c1c";
+        statusEl.textContent = "Escribe un nombre para el pedido antes de enviar.";
+        document.getElementById("cliente-nombre").focus();
+        return;
+      }
+
       const items = MENU
         .filter((item) => quantities[item.id] > 0)
         .map((item) => ({
@@ -395,12 +442,13 @@
       const total = items.reduce((acc, i) => acc + i.price * i.qty, 0);
 
       const sendBtn = document.getElementById("btn-send");
-      const statusEl = document.getElementById("status-msg");
       sendBtn.disabled = true;
+      statusEl.style.color = "#15803d";
       statusEl.textContent = "Enviando pedido...";
 
       try {
         await addDoc(collection(db, "pedidos"), {
+          customerName,
           items,
           paymentMethod,
           notes,
@@ -410,11 +458,14 @@
         });
 
         for (const id of Object.keys(quantities)) quantities[id] = 0;
+        document.getElementById("cliente-nombre").value = "";
         document.getElementById("observaciones").value = "";
         updateSummary();
-        statusEl.textContent = "Pedido enviado a cocina.";
+        statusEl.style.color = "#15803d";
+        statusEl.textContent = `Pedido de ${customerName} enviado a cocina.`;
       } catch (err) {
         console.error(err);
+        statusEl.style.color = "#b91c1c";
         statusEl.textContent = "Error al enviar. Revisa las reglas de Firestore.";
         sendBtn.disabled = false;
       }
