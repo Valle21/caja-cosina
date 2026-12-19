@@ -7,13 +7,15 @@
   <style>
     body { font-family: system-ui, sans-serif; margin: 0; padding: 20px; background: #0f172a; color: #f8fafc; }
     h1 { text-align: center; margin-bottom: 24px; }
-    #lista-comandas { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    #lista-comandas { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
     .ticket { background: #1e293b; border-left: 6px solid #f59e0b; padding: 16px; border-radius: 10px; display: flex; flex-direction: column; justify-content: space-between; }
-    .ticket h2 { margin: 0 0 6px; color: #fbbf24; }
+    .ticket h2 { margin: 0 0 6px; color: #fbbf24; font-size: 18px; }
     .meta { font-size: 13px; color: #94a3b8; margin-bottom: 12px; }
-    .pedido { white-space: pre-line; font-size: 17px; line-height: 1.5; margin-bottom: 10px; }
+    .items { list-style: none; padding: 0; margin: 0 0 12px; font-size: 16px; line-height: 1.5; }
+    .items li { padding: 4px 0; border-bottom: 1px solid #334155; }
+    .total { font-weight: 700; color: #e2e8f0; margin-bottom: 10px; }
     .notas { background: #334155; padding: 8px; border-radius: 6px; font-size: 14px; color: #fde68a; margin-bottom: 12px; }
-    button { width: 100%; padding: 10px; background: #16a34a; color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
+    button { width: 100%; padding: 11px; background: #16a34a; color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
     button:hover { background: #15803d; }
     .vacio { grid-column: 1 / -1; text-align: center; color: #64748b; font-size: 18px; padding: 40px; }
   </style>
@@ -31,9 +33,11 @@
     const contenedor = document.getElementById("lista-comandas");
     const q = query(
       collection(db, "pedidos"),
-      where("estado", "==", "pendiente"),
-      orderBy("creadoEn", "asc")
+      where("status", "==", "pendiente"),
+      orderBy("createdAt", "asc")
     );
+
+    const formatoCLP = new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", maximumFractionDigits: 0 });
 
     onSnapshot(q, (snapshot) => {
       contenedor.innerHTML = "";
@@ -45,28 +49,38 @@
 
       snapshot.forEach((documento) => {
         const data = documento.data();
-        const hora = data.creadoEn ? data.creadoEn.toDate().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" }) : "Ahora";
+        const hora = data.createdAt?.toDate
+          ? data.createdAt.toDate().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })
+          : "Ahora";
+
+        const itemsHtml = Array.isArray(data.items)
+          ? data.items.map((it) => `<li><strong>${it.qty || 1}x</strong> ${it.name || it.id || "Ítem"}</li>`).join("")
+          : "";
+
+        const totalTexto = typeof data.total === "number" ? formatoCLP.format(data.total) : "";
 
         const div = document.createElement("div");
         div.className = "ticket";
         div.innerHTML = `
           <div>
-            <h2>${data.mesa || "Pedido"}</h2>
-            <div class="meta">Garzón: ${data.garzon || "-"} • ${hora}</div>
-            <div class="pedido">${data.pedido || ""}</div>
-            ${data.notas ? `<div class="notas"><strong>Nota:</strong> ${data.notas}</div>` : ""}
+            <h2>Pedido #${documento.id.slice(-5)}</h2>
+            <div class="meta">${data.paymentMethod || "Sin pago"} • ${hora}</div>
+            <ul class="items">${itemsHtml}</ul>
+            ${totalTexto ? `<div class="total">Total: ${totalTexto}</div>` : ""}
+            ${data.notes ? `<div class="notas"><strong>Nota:</strong> ${data.notes}</div>` : ""}
           </div>
           <button data-id="${documento.id}">Marcar Listo</button>
         `;
 
         div.querySelector("button").addEventListener("click", async () => {
-          await updateDoc(doc(db, "pedidos", documento.id), { estado: "listo" });
+          await updateDoc(doc(db, "pedidos", documento.id), { status: "listo" });
         });
 
         contenedor.appendChild(div);
       });
     }, (error) => {
       console.error("Error en cocina:", error);
+      contenedor.innerHTML = `<p class="vacio">⚠️ Error al cargar comandas. Revisa F12.</p>`;
     });
   </script>
 </body>
