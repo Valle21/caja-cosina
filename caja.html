@@ -25,7 +25,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 162px;
+      padding-bottom: 168px;
     }
 
     .container {
@@ -131,28 +131,46 @@
       margin-top: 22px;
     }
 
-    .payment-group {
+    .payment-group,
+    .tip-group {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px 18px;
       margin-top: 10px;
     }
 
-    .check-label,
     .radio-label {
       display: flex;
       align-items: center;
       gap: 9px;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       cursor: pointer;
     }
 
-    .check-label input,
     .radio-label input {
       accent-color: #111827;
       width: 20px;
       height: 20px;
       margin: 0;
+    }
+
+    .tip-custom-row {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tip-preview {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .hidden {
+      display: none;
     }
 
     textarea {
@@ -312,10 +330,49 @@
 
     <section class="section-block">
       <h2>Propina</h2>
-      <label class="check-label">
-        <input type="checkbox" id="propina-10" />
-        Incluir propina sugerida (10%)
-      </label>
+      <div class="tip-group">
+        <label class="radio-label">
+          <input type="radio" name="propina-modo" value="none" checked />
+          Sin propina
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="propina-modo" value="10" />
+          10%
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="propina-modo" value="percent" />
+          % manual
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="propina-modo" value="amount" />
+          Monto manual
+        </label>
+      </div>
+
+      <div id="wrap-tip-percent" class="tip-custom-row hidden">
+        <input
+          type="number"
+          id="tip-percent-input"
+          class="field-input"
+          min="0"
+          max="100"
+          step="0.5"
+          placeholder="Ej.: 5, 12, 15..."
+        />
+        <span class="tip-preview" id="tip-percent-preview">\$0</span>
+      </div>
+
+      <div id="wrap-tip-amount" class="tip-custom-row hidden">
+        <input
+          type="number"
+          id="tip-amount-input"
+          class="field-input"
+          min="0"
+          step="100"
+          placeholder="Monto fijo en CLP (ej.: 1000)"
+        />
+        <span class="tip-preview" id="tip-amount-preview">\$0</span>
+      </div>
     </section>
 
     <section class="section-block">
@@ -332,11 +389,11 @@
       <div class="summary-line">
         <div>
           <div class="summary-count" id="count-label">Productos: 0</div>
-          <div class="summary-breakdown" id="breakdown-label">Subtotal: $0 • Propina: $0</div>
+          <div class="summary-breakdown" id="breakdown-label">Subtotal: \$0 • Propina: \$0</div>
         </div>
         <div class="summary-total-wrap">
           <span class="summary-label">TOTAL</span>
-          <span class="summary-total" id="total-label">$0</span>
+          <span class="summary-total" id="total-label">\$0</span>
         </div>
       </div>
       <div class="actions">
@@ -399,6 +456,16 @@
       `).join("");
     }
 
+    function getTipMode() {
+      return document.querySelector('input[name="propina-modo"]:checked').value;
+    }
+
+    function syncTipInputsVisibility() {
+      const mode = getTipMode();
+      document.getElementById("wrap-tip-percent").classList.toggle("hidden", mode !== "percent");
+      document.getElementById("wrap-tip-amount").classList.toggle("hidden", mode !== "amount");
+    }
+
     function getTotals() {
       let totalCount = 0;
       let subtotal = 0;
@@ -409,15 +476,29 @@
         subtotal += q * item.price;
       }
 
-      const tipIncluded = document.getElementById("propina-10").checked;
-      const tipAmount = tipIncluded ? Math.round(subtotal * 0.1) : 0;
-      const total = subtotal + tipAmount;
+      const tipMode = getTipMode();
+      let tipPercent = 0;
+      let tipAmount = 0;
 
-      return { totalCount, subtotal, tipIncluded, tipAmount, total };
+      if (tipMode === "10") {
+        tipPercent = 10;
+        tipAmount = Math.round(subtotal * 0.1);
+      } else if (tipMode === "percent") {
+        const rawPct = parseFloat(document.getElementById("tip-percent-input").value);
+        tipPercent = Number.isFinite(rawPct) && rawPct > 0 ? Math.min(rawPct, 100) : 0;
+        tipAmount = Math.round(subtotal * (tipPercent / 100));
+      } else if (tipMode === "amount") {
+        const rawAmt = parseFloat(document.getElementById("tip-amount-input").value);
+        tipAmount = Number.isFinite(rawAmt) && rawAmt > 0 ? Math.round(rawAmt) : 0;
+      }
+
+      const total = subtotal + tipAmount;
+      return { totalCount, subtotal, tipMode, tipPercent, tipAmount, total };
     }
 
     function updateSummary() {
-      const { totalCount, subtotal, tipAmount, total } = getTotals();
+      syncTipInputsVisibility();
+      const { totalCount, subtotal, tipMode, tipPercent, tipAmount, total } = getTotals();
 
       for (const item of MENU) {
         const q = quantities[item.id];
@@ -426,8 +507,17 @@
         qtyEl.classList.toggle("active", q > 0);
       }
 
+      document.getElementById("tip-percent-preview").textContent = fmtCLP.format(tipMode === "percent" ? tipAmount : 0);
+      document.getElementById("tip-amount-preview").textContent = fmtCLP.format(tipMode === "amount" ? tipAmount : 0);
+
+      const propinaLabel =
+        tipMode === "10" ? `Propina 10%: ${fmtCLP.format(tipAmount)}` :
+        tipMode === "percent" ? `Propina ${tipPercent}%: ${fmtCLP.format(tipAmount)}` :
+        tipMode === "amount" ? `Propina fija: ${fmtCLP.format(tipAmount)}` :
+        "Propina: \$0";
+
       document.getElementById("count-label").textContent = `Productos: ${totalCount}`;
-      document.getElementById("breakdown-label").textContent = `Subtotal: ${fmtCLP.format(subtotal)} • Propina: ${fmtCLP.format(tipAmount)}`;
+      document.getElementById("breakdown-label").textContent = `Subtotal: ${fmtCLP.format(subtotal)} • ${propinaLabel}`;
       document.getElementById("total-label").textContent = fmtCLP.format(total);
       document.getElementById("btn-send").disabled = totalCount === 0;
     }
@@ -442,12 +532,18 @@
       updateSummary();
     });
 
-    document.getElementById("propina-10").addEventListener("change", updateSummary);
+    document.querySelectorAll('input[name="propina-modo"]').forEach((radio) => {
+      radio.addEventListener("change", updateSummary);
+    });
+    document.getElementById("tip-percent-input").addEventListener("input", updateSummary);
+    document.getElementById("tip-amount-input").addEventListener("input", updateSummary);
 
     document.getElementById("btn-clear").addEventListener("click", () => {
       for (const id of Object.keys(quantities)) quantities[id] = 0;
       document.getElementById("cliente-nombre").value = "";
-      document.getElementById("propina-10").checked = false;
+      document.querySelector('input[name="propina-modo"][value="none"]').checked = true;
+      document.getElementById("tip-percent-input").value = "";
+      document.getElementById("tip-amount-input").value = "";
       document.getElementById("observaciones").value = "";
       document.getElementById("status-msg").textContent = "";
       updateSummary();
@@ -477,7 +573,7 @@
 
       const paymentMethod = document.querySelector('input[name="pago"]:checked').value;
       const notes = document.getElementById("observaciones").value.trim();
-      const { subtotal, tipIncluded, tipAmount, total } = getTotals();
+      const { subtotal, tipMode, tipPercent, tipAmount, total } = getTotals();
 
       const sendBtn = document.getElementById("btn-send");
       sendBtn.disabled = true;
@@ -491,7 +587,9 @@
           paymentMethod,
           notes,
           subtotal,
-          tipIncluded,
+          tipIncluded: tipAmount > 0,
+          tipMode,
+          tipPercent,
           tipAmount,
           total,
           status: "pendiente",
@@ -500,7 +598,9 @@
 
         for (const id of Object.keys(quantities)) quantities[id] = 0;
         document.getElementById("cliente-nombre").value = "";
-        document.getElementById("propina-10").checked = false;
+        document.querySelector('input[name="propina-modo"][value="none"]').checked = true;
+        document.getElementById("tip-percent-input").value = "";
+        document.getElementById("tip-amount-input").value = "";
         document.getElementById("observaciones").value = "";
         updateSummary();
         statusEl.style.color = "#15803d";
