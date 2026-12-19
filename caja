@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini panqueques — Pedido</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --bar-bg: rgba(255, 255, 255, 0.96);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 132px;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 18px 24px;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin: 0 0 14px;
+      color: var(--muted);
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 22px 0 10px;
+      color: var(--text);
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    .item-name {
+      font-size: 1.05rem;
+      font-weight: 500;
+      line-height: 1.25;
+    }
+
+    .item-price {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-step {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 1.15rem;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .btn-step.plus {
+      border-color: var(--green);
+      background: var(--green);
+      color: #fff;
+    }
+
+    .btn-step.plus:active {
+      background: var(--green-dark);
+    }
+
+    .qty {
+      min-width: 18px;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .qty.active {
+      color: var(--text);
+    }
+
+    .section-block {
+      margin-top: 22px;
+    }
+
+    .payment-group {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-top: 10px;
+    }
+
+    .radio-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 1.08rem;
+      cursor: pointer;
+    }
+
+    .radio-label input {
+      accent-color: #111827;
+      width: 20px;
+      height: 20px;
+      margin: 0;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 86px;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--text);
+      resize: vertical;
+    }
+
+    textarea::placeholder {
+      color: #9ca3af;
+    }
+
+    .checkout-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bar-bg);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 12px 18px 16px;
+    }
+
+    .checkout-inner {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .summary-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .summary-count {
+      font-size: 1.05rem;
+      color: var(--muted);
+    }
+
+    .summary-total-wrap {
+      text-align: right;
+    }
+
+    .summary-label {
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      color: var(--text);
+      display: block;
+    }
+
+    .summary-total {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--green);
+      line-height: 1.1;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+    }
+
+    .btn-clear {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-send {
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: none;
+      background: var(--green);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-send:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      text-align: center;
+      color: var(--green-dark);
+      min-height: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Mini panqueques</h1>
+    <div id="menu-items"></div>
+
+    <h2>Promociones</h2>
+    <div id="promo-items"></div>
+
+    <section class="section-block">
+      <h2>Forma de pago</h2>
+      <div class="payment-group">
+        <label class="radio-label">
+          <input type="radio" name="pago" value="Efectivo" checked />
+          Efectivo
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="pago" value="Transferencia" />
+          Transferencia
+        </label>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <h2>Observaciones</h2>
+      <textarea
+        id="observaciones"
+        placeholder="Ej.: sin azúcar, leche sin lactosa..."
+      ></textarea>
+    </section>
+  </main>
+
+  <footer class="checkout-bar">
+    <div class="checkout-inner">
+      <div class="summary-line">
+        <span class="summary-count" id="count-label">Productos: 0</span>
+        <div class="summary-total-wrap">
+          <span class="summary-label">TOTAL</span>
+          <span class="summary-total" id="total-label">$0</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn-clear" id="btn-clear">Limpiar pedido</button>
+        <button type="button" class="btn-send" id="btn-send" disabled>Enviar a cocina</button>
+      </div>
+      <div class="status" id="status-msg"></div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Reemplaza estos valores con los de tu app web en Firebase (proyecto caja-cocina-728af)
+    const firebaseConfig = {
+      apiKey: "TU_API_KEY",
+      authDomain: "caja-cocina-728af.firebaseapp.com",
+      projectId: "caja-cocina-728af",
+      storageBucket: "caja-cocina-728af.appspot.com",
+      messagingSenderId: "TU_SENDER_ID",
+      appId: "TU_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const MENU = [
+      { id: "azucar-flor", name: "Panqueque azúcar flor", price: 3700, section: "menu" },
+      { id: "dulce-leche", name: "Panqueque dulce de leche", price: 3900, section: "menu" },
+      { id: "chocolate", name: "Panqueque chocolate", price: 3900, section: "menu" },
+      { id: "caramelo", name: "Panqueque caramelo", price: 3900, section: "menu" },
+      { id: "frutilla", name: "Panqueque frutilla", price: 4200, section: "menu" },
+      { id: "arandano-platano", name: "Panqueque arándano-plátano", price: 4400, section: "menu" },
+      { id: "frutilla-platano", name: "Panqueque frutilla-plátano", price: 4400, section: "menu" },
+      { id: "oferta-dia", name: "Oferta del día", price: 4990, section: "promo" }
+    ];
+
+    const quantities = Object.fromEntries(MENU.map((item) => [item.id, 0]));
+    const fmtCLP = new Intl.NumberFormat("es-CL", {
+      style: "currency",
+      currency: "CLP",
+      maximumFractionDigits: 0
+    });
+
+    function renderList(containerId, items) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = items.map((item) => `
+        <div class="item-row">
+          <div>
+            <div class="item-name">${item.name}</div>
+            <div class="item-price">${fmtCLP.format(item.price)}</div>
+          </div>
+          <div class="stepper">
+            <button type="button" class="btn-step" data-action="dec" data-id="${item.id}" aria-label="Restar ${item.name}">−</button>
+            <span class="qty" id="qty-${item.id}">0</span>
+            <button type="button" class="btn-step plus" data-action="inc" data-id="${item.id}" aria-label="Sumar ${item.name}">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function updateSummary() {
+      let totalCount = 0;
+      let totalPrice = 0;
+
+      for (const item of MENU) {
+        const q = quantities[item.id];
+        totalCount += q;
+        totalPrice += q * item.price;
+        const qtyEl = document.getElementById(`qty-${item.id}`);
+        qtyEl.textContent = q;
+        qtyEl.classList.toggle("active", q > 0);
+      }
+
+      document.getElementById("count-label").textContent = `Productos: ${totalCount}`;
+      document.getElementById("total-label").textContent = fmtCLP.format(totalPrice);
+      document.getElementById("btn-send").disabled = totalCount === 0;
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".btn-step");
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      if (action === "inc") quantities[id] += 1;
+      if (action === "dec") quantities[id] = Math.max(0, quantities[id] - 1);
+      updateSummary();
+    });
+
+    document.getElementById("btn-clear").addEventListener("click", () => {
+      for (const id of Object.keys(quantities)) quantities[id] = 0;
+      document.getElementById("observaciones").value = "";
+      document.getElementById("status-msg").textContent = "";
+      updateSummary();
+    });
+
+    document.getElementById("btn-send").addEventListener("click", async () => {
+      const items = MENU
+        .filter((item) => quantities[item.id] > 0)
+        .map((item) => ({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          qty: quantities[item.id]
+        }));
+
+      if (!items.length) return;
+
+      const paymentMethod = document.querySelector('input[name="pago"]:checked').value;
+      const notes = document.getElementById("observaciones").value.trim();
+      const total = items.reduce((acc, i) => acc + i.price * i.qty, 0);
+
+      const sendBtn = document.getElementById("btn-send");
+      const statusEl = document.getElementById("status-msg");
+      sendBtn.disabled = true;
+      statusEl.textContent = "Enviando pedido...";
+
+      try {
+        await addDoc(collection(db, "pedidos"), {
+          items,
+          paymentMethod,
+          notes,
+          total,
+          status: "pendiente",
+          createdAt: serverTimestamp()
+        });
+
+        for (const id of Object.keys(quantities)) quantities[id] = 0;
+        document.getElementById("observaciones").value = "";
+        updateSummary();
+        statusEl.textContent = "Pedido enviado a cocina.";
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Error al enviar. Revisa las reglas de Firestore.";
+        sendBtn.disabled = false;
+      }
+    });
+
+    renderList("menu-items", MENU.filter((i) => i.section === "menu"));
+    renderList("promo-items", MENU.filter((i) => i.section === "promo"));
+    updateSummary();
+  </script>
+</body>
+</html>
