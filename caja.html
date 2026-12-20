@@ -80,7 +80,26 @@
     }
 
     @media (max-width: 1420px) {
-      .postit-rail { display: none; }
+      .postit-rail {
+        position: static;
+        width: 100%;
+        max-width: 1020px;
+        margin: 0 auto 12px;
+        padding: 0 18px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        pointer-events: auto;
+      }
+
+      .postit-yellow,
+      .postit-pink {
+        transform: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .postit-rail {
+        grid-template-columns: 1fr;
+      }
     }
 
     .container {
@@ -547,7 +566,7 @@
       min-height: 1.2em;
     }
 
-    /* Modal editor de nombre y precio */
+    /* Modal editor de categorías, nombres, precios y nuevos ítems */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -560,8 +579,8 @@
 
     .modal-card {
       width: 100%;
-      max-width: 700px;
-      max-height: 86vh;
+      max-width: 760px;
+      max-height: 88vh;
       background: #fff;
       border-radius: 16px;
       display: flex;
@@ -599,16 +618,48 @@
       gap: 14px;
     }
 
+    .modal-cat-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .modal-cat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 6px;
+    }
+
     .price-cat-title {
-      font-size: 0.95rem;
+      font-size: 0.98rem;
       font-weight: 700;
-      margin: 0 0 6px;
-      color: #374151;
+      margin: 0;
+      color: #111827;
+    }
+
+    .btn-add-item {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid #86efac;
+      background: #f0fdf4;
+      color: #15803d;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-add-item:hover {
+      background: #dcfce7;
     }
 
     .price-edit-row {
       display: grid;
-      grid-template-columns: 1fr 120px;
+      grid-template-columns: 1fr 120px auto;
       align-items: center;
       gap: 8px;
       padding: 5px 0;
@@ -631,6 +682,7 @@
       border-radius: 8px;
       font-size: 0.92rem;
       width: 100%;
+      background: #fff;
     }
 
     .price-edit-input {
@@ -640,6 +692,18 @@
       font-size: 0.92rem;
       text-align: right;
       width: 100%;
+      background: #fff;
+    }
+
+    .btn-remove-custom {
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid #fca5a5;
+      background: #fef2f2;
+      color: #b91c1c;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .modal-footer {
@@ -659,7 +723,7 @@
   </style>
 </head>
 <body>
-  <!-- Post-it en bordes laterales -->
+  <!-- Post-it en bordes laterales (y arriba en pantallas medianas/móviles) -->
   <aside class="postit-rail postit-left" aria-hidden="true">
     <div class="postit postit-yellow">
       <div class="postit-title">Salsas</div>
@@ -692,7 +756,7 @@
         <h1>Caja — Carta</h1>
         <span class="badge-prov">Carta provisional</span>
       </div>
-      <button type="button" class="btn-edit-prices" id="btn-open-prices">Editar nombres y precios</button>
+      <button type="button" class="btn-edit-prices" id="btn-open-prices">Editar nombres, precios y carta</button>
     </div>
 
     <section class="section-block" style="margin-bottom: 16px;">
@@ -827,11 +891,11 @@
     </div>
   </footer>
 
-  <!-- Modal para editar nombres y precios sin tocar el código -->
+  <!-- Modal para editar nombres, precios y agregar productos por categoría -->
   <div id="price-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>Editar nombres y precios de la carta</h3>
+        <h3>Editar carta por categorías</h3>
         <button type="button" class="modal-close" id="btn-close-prices" aria-label="Cerrar">&times;</button>
       </div>
       <div class="modal-body" id="price-modal-body"></div>
@@ -973,17 +1037,53 @@
       }
     ];
 
-    const MENU = CATEGORIAS_BASE.flatMap((cat) =>
-      cat.items.map((item) => ({
-        ...item,
-        baseName: item.name,
-        basePrice: item.price,
-        category: cat.category
-      }))
-    );
-
-    const quantities = Object.fromEntries(MENU.map((item) => [item.id, 0]));
+    let customItemsByCategory = {}; // { [category]: [ { id, name, price } ] }
+    let MENU = [];
+    const quantities = {};
     const unitDetails = {};
+
+    function rebuildMenu() {
+      const prevMap = new Map(MENU.map((m) => [m.id, m]));
+      const nextMenu = [];
+
+      for (const cat of CATEGORIAS_BASE) {
+        for (const item of cat.items) {
+          const existing = prevMap.get(item.id);
+          nextMenu.push({
+            ...item,
+            baseName: item.name,
+            basePrice: item.price,
+            category: cat.category,
+            isCustom: false,
+            name: existing?.name ?? item.name,
+            price: existing?.price ?? item.price
+          });
+        }
+        const extras = customItemsByCategory[cat.category] || [];
+        for (const extra of extras) {
+          const existing = prevMap.get(extra.id);
+          nextMenu.push({
+            id: extra.id,
+            baseName: extra.name,
+            basePrice: extra.price,
+            category: cat.category,
+            isCustom: true,
+            name: existing?.name ?? extra.name,
+            price: existing?.price ?? extra.price
+          });
+        }
+      }
+
+      MENU = nextMenu;
+      for (const item of MENU) {
+        if (quantities[item.id] === undefined) quantities[item.id] = 0;
+      }
+      for (const id of Object.keys(quantities)) {
+        if (!MENU.some((m) => m.id === id)) delete quantities[id];
+      }
+    }
+
+    rebuildMenu();
 
     const fmtCLP = new Intl.NumberFormat("es-CL", {
       style: "currency",
@@ -1099,12 +1199,12 @@
 
     function renderMenu() {
       const grid = document.getElementById("menu-grid");
-      grid.innerHTML = CATEGORIAS_BASE.map((cat) => `
-        <section class="category-card">
-          <div class="category-title">${cat.category}</div>
-          ${cat.items.map((baseItem) => {
-            const item = MENU.find((m) => m.id === baseItem.id);
-            return `
+      grid.innerHTML = CATEGORIAS_BASE.map((cat) => {
+        const catItems = MENU.filter((m) => m.category === cat.category);
+        return `
+          <section class="category-card">
+            <div class="category-title">${cat.category}</div>
+            ${catItems.map((item) => `
               <div class="item-block">
                 <div class="item-row">
                   <div>
@@ -1113,26 +1213,16 @@
                   </div>
                   <div class="stepper">
                     <button type="button" class="btn-step" data-action="dec" data-id="${item.id}" aria-label="Restar ${item.name}">−</button>
-                    <span class="qty" id="qty-${item.id}">${quantities[item.id]}</span>
+                    <span class="qty" id="qty-${item.id}">${quantities[item.id] || 0}</span>
                     <button type="button" class="btn-step plus" data-action="inc" data-id="${item.id}" aria-label="Sumar ${item.name}">+</button>
                   </div>
                 </div>
                 ${renderInlineCustomizerHtml(item)}
               </div>
-            `;
-          }).join("")}
-        </section>
-      `).join("");
-    }
-
-    function updateMenuLabelsOnScreen() {
-      for (const item of MENU) {
-        const nameEl = document.getElementById(`name-${item.id}`);
-        const priceEl = document.getElementById(`price-${item.id}`);
-        if (nameEl) nameEl.textContent = item.name;
-        if (priceEl) priceEl.textContent = fmtCLP.format(item.price);
-      }
-      updateSummary();
+            `).join("")}
+          </section>
+        `;
+      }).join("");
     }
 
     function getPaymentMethod() {
@@ -1154,7 +1244,7 @@
       let subtotal = 0;
 
       for (const item of MENU) {
-        const q = quantities[item.id];
+        const q = quantities[item.id] || 0;
         totalCount += q;
         subtotal += q * item.price;
       }
@@ -1210,7 +1300,7 @@
       const { totalCount, subtotal, tipMode, tipPercent, tipAmount, total, paymentMethod, cashReceived, changeDue } = getTotals();
 
       for (const item of MENU) {
-        const q = quantities[item.id];
+        const q = quantities[item.id] || 0;
         const qtyEl = document.getElementById(`qty-${item.id}`);
         if (qtyEl) {
           qtyEl.textContent = q;
@@ -1235,10 +1325,13 @@
       updateCashUI(total, paymentMethod, cashReceived, changeDue);
     }
 
-    // Escuchar nombres y precios guardados en Firestore en tiempo real
+    // Escuchar nombres, precios y productos agregados por categoría en Firestore
     onSnapshot(PRICES_DOC_REF, (snap) => {
       if (!snap.exists()) return;
       const data = snap.data();
+      customItemsByCategory = data.customItems && typeof data.customItems === "object" ? data.customItems : {};
+      rebuildMenu();
+
       const savedPrices = data.prices || {};
       const savedNames = data.names || {};
       for (const item of MENU) {
@@ -1251,28 +1344,70 @@
           item.name = label.trim();
         }
       }
-      updateMenuLabelsOnScreen();
+      renderMenu();
+      updateSummary();
     }, (err) => {
       console.error("Error leyendo configuración de carta:", err);
     });
 
-    // Modal Editar Nombres y Precios
+    // Modal Editar por categorías + agregar productos
     const priceModal = document.getElementById("price-modal");
     const priceModalBody = document.getElementById("price-modal-body");
+    let draftCustomByCategory = {};
 
     function openPriceModal() {
-      priceModalBody.innerHTML = CATEGORIAS_BASE.map((cat) => `
-        <div>
-          <div class="price-cat-title">${cat.category}</div>
-          ${cat.items.map((baseItem) => {
-            const item = MENU.find((m) => m.id === baseItem.id);
-            return `
-              <div class="price-edit-row">
+      draftCustomByCategory = {};
+      for (const cat of CATEGORIAS_BASE) {
+        draftCustomByCategory[cat.category] = (customItemsByCategory[cat.category] || []).map((x) => ({ ...x }));
+      }
+      renderPriceModalBody();
+      priceModal.classList.remove("hidden");
+    }
+
+    function collectModalEditsIntoMemory() {
+      for (const cat of CATEGORIAS_BASE) {
+        const rows = priceModalBody.querySelectorAll(`[data-cat-box="${cat.category}"] .price-edit-row`);
+        const nextDrafts = [];
+        rows.forEach((row) => {
+          const id = row.dataset.rowId;
+          const isCustom = row.dataset.isCustom === "1";
+          const nameVal = row.querySelector("[data-name-id]")?.value.trim() || "";
+          const priceRaw = parseFloat(row.querySelector("[data-price-id]")?.value);
+          const priceVal = Number.isFinite(priceRaw) && priceRaw >= 0 ? Math.round(priceRaw) : 0;
+
+          const menuItem = MENU.find((m) => m.id === id);
+          if (menuItem) {
+            menuItem.name = nameVal || menuItem.baseName;
+            menuItem.price = priceVal;
+          }
+          if (isCustom) {
+            nextDrafts.push({ id, name: nameVal || "Producto nuevo", price: priceVal });
+          }
+        });
+        draftCustomByCategory[cat.category] = nextDrafts;
+      }
+    }
+
+    function renderPriceModalBody() {
+      priceModalBody.innerHTML = CATEGORIAS_BASE.map((cat) => {
+        const baseItems = cat.items.map((baseItem) => MENU.find((m) => m.id === baseItem.id) || { ...baseItem, isCustom: false });
+        const customRows = draftCustomByCategory[cat.category] || [];
+        const allRows = [...baseItems, ...customRows.map((c) => ({ ...c, isCustom: true }))];
+
+        return `
+          <div class="modal-cat-box" data-cat-box="${cat.category}">
+            <div class="modal-cat-header">
+              <div class="price-cat-title">${cat.category}</div>
+              <button type="button" class="btn-add-item" data-add-cat="${cat.category}">+ Agregar producto</button>
+            </div>
+            ${allRows.map((item) => `
+              <div class="price-edit-row" data-row-id="${item.id}" data-is-custom="${item.isCustom ? "1" : "0"}">
                 <input
                   type="text"
                   class="name-edit-input"
                   data-name-id="${item.id}"
-                  value="${item.name.replace(/"/g, "&quot;")}"
+                  value="${(item.name || "").replace(/"/g, "&quot;")}"
+                  placeholder="Nombre del producto"
                 />
                 <input
                   type="number"
@@ -1282,12 +1417,15 @@
                   step="10"
                   value="${item.price}"
                 />
+                ${item.isCustom
+                  ? `<button type="button" class="btn-remove-custom" data-remove-custom="${cat.category}" data-id="${item.id}">Quitar</button>`
+                  : `<span></span>`
+                }
               </div>
-            `;
-          }).join("")}
-        </div>
-      `).join("");
-      priceModal.classList.remove("hidden");
+            `).join("")}
+          </div>
+        `;
+      }).join("");
     }
 
     function closePriceModal() {
@@ -1301,34 +1439,57 @@
       if (e.target === priceModal) closePriceModal();
     });
 
+    priceModalBody.addEventListener("click", (e) => {
+      const addBtn = e.target.closest("[data-add-cat]");
+      if (addBtn) {
+        collectModalEditsIntoMemory();
+        const catName = addBtn.dataset.addCat;
+        const newId = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        draftCustomByCategory[catName].push({ id: newId, name: "", price: 3500 });
+        renderPriceModalBody();
+        const lastInput = priceModalBody.querySelector(`[data-row-id="${newId}"] [data-name-id]`);
+        if (lastInput) lastInput.focus();
+        return;
+      }
+
+      const removeBtn = e.target.closest("[data-remove-custom]");
+      if (removeBtn) {
+        collectModalEditsIntoMemory();
+        const catName = removeBtn.dataset.removeCustom;
+        const id = removeBtn.dataset.id;
+        draftCustomByCategory[catName] = (draftCustomByCategory[catName] || []).filter((x) => x.id !== id);
+        renderPriceModalBody();
+      }
+    });
+
     document.getElementById("btn-reset-prices").addEventListener("click", () => {
-      priceModalBody.querySelectorAll("[data-price-id]").forEach((input) => {
-        const item = MENU.find((m) => m.id === input.dataset.priceId);
-        if (item) input.value = item.basePrice;
-      });
-      priceModalBody.querySelectorAll("[data-name-id]").forEach((input) => {
-        const item = MENU.find((m) => m.id === input.dataset.nameId);
-        if (item) input.value = item.baseName;
-      });
+      for (const cat of CATEGORIAS_BASE) {
+        draftCustomByCategory[cat.category] = [];
+        for (const item of cat.items) {
+          const m = MENU.find((x) => x.id === item.id);
+          if (m) {
+            m.name = item.name;
+            m.price = item.price;
+          }
+        }
+      }
+      renderPriceModalBody();
     });
 
     document.getElementById("btn-save-prices").addEventListener("click", async () => {
+      collectModalEditsIntoMemory();
+      customItemsByCategory = {};
+      for (const cat of CATEGORIAS_BASE) {
+        customItemsByCategory[cat.category] = (draftCustomByCategory[cat.category] || []).filter((x) => x.name.trim());
+      }
+      rebuildMenu();
+
       const pricesMap = {};
       const namesMap = {};
-
-      priceModalBody.querySelectorAll("[data-price-id]").forEach((input) => {
-        const raw = parseFloat(input.value);
-        const item = MENU.find((m) => m.id === input.dataset.priceId);
-        if (!item) return;
-        pricesMap[item.id] = Number.isFinite(raw) && raw >= 0 ? Math.round(raw) : item.basePrice;
-      });
-
-      priceModalBody.querySelectorAll("[data-name-id]").forEach((input) => {
-        const clean = input.value.trim();
-        const item = MENU.find((m) => m.id === input.dataset.nameId);
-        if (!item) return;
-        namesMap[item.id] = clean || item.baseName;
-      });
+      for (const item of MENU) {
+        pricesMap[item.id] = item.price;
+        namesMap[item.id] = item.name;
+      }
 
       const saveBtn = document.getElementById("btn-save-prices");
       saveBtn.disabled = true;
@@ -1337,18 +1498,20 @@
       try {
         await setDoc(
           PRICES_DOC_REF,
-          { prices: pricesMap, names: namesMap, updatedAt: serverTimestamp() },
+          {
+            prices: pricesMap,
+            names: namesMap,
+            customItems: customItemsByCategory,
+            updatedAt: serverTimestamp()
+          },
           { merge: true }
         );
-        for (const item of MENU) {
-          if (pricesMap[item.id] !== undefined) item.price = pricesMap[item.id];
-          if (namesMap[item.id] !== undefined) item.name = namesMap[item.id];
-        }
-        updateMenuLabelsOnScreen();
+        renderMenu();
+        updateSummary();
         closePriceModal();
         const statusEl = document.getElementById("status-msg");
         statusEl.style.color = "#15803d";
-        statusEl.textContent = "Nombres y precios actualizados en Firestore.";
+        statusEl.textContent = "Carta guardada en Firestore.";
       } catch (err) {
         console.error(err);
         alert("No se pudieron guardar los cambios. Revisa las reglas de Firestore.");
@@ -1364,8 +1527,8 @@
         const id = stepBtn.dataset.id;
         const action = stepBtn.dataset.action;
         const item = MENU.find((m) => m.id === id);
-        if (action === "inc") quantities[id] += 1;
-        if (action === "dec") quantities[id] = Math.max(0, quantities[id] - 1);
+        if (action === "inc") quantities[id] = (quantities[id] || 0) + 1;
+        if (action === "dec") quantities[id] = Math.max(0, (quantities[id] || 0) - 1);
         if (item) syncUnitDetailsForItem(item);
         renderMenu();
         updateSummary();
@@ -1481,7 +1644,7 @@
         return;
       }
 
-      const activeItems = MENU.filter((item) => quantities[item.id] > 0);
+      const activeItems = MENU.filter((item) => (quantities[item.id] || 0) > 0);
       if (!activeItems.length) return;
 
       for (const item of activeItems) {
