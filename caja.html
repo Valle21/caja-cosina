@@ -25,11 +25,11 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 168px;
+      padding-bottom: 176px;
     }
 
     .container {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
       padding: 16px 18px 24px;
     }
@@ -100,7 +100,7 @@
       column-gap: 16px;
     }
 
-    @media (max-width: 680px) {
+    @media (max-width: 720px) {
       .menu-grid {
         column-count: 1;
       }
@@ -117,13 +117,14 @@
       padding: 12px 15px;
     }
 
-    .field-input {
+    .field-input,
+    .field-select {
       width: 100%;
-      padding: 11px 13px;
+      padding: 10px 12px;
       border: 1.5px solid #d1d5db;
-      border-radius: 12px;
+      border-radius: 10px;
       font-family: inherit;
-      font-size: 0.98rem;
+      font-size: 0.95rem;
       color: var(--text);
       background: #fff;
     }
@@ -201,14 +202,95 @@
       color: var(--text);
     }
 
+    /* Desglose de unidades (Iced y Mini hotcakes) */
+    .customizers-wrap {
+      margin-top: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .customizer-card {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      border-radius: 14px;
+      padding: 13px 15px;
+    }
+
+    .customizer-card.invalid {
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+
+    .customizer-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+      color: #14532d;
+    }
+
+    .customizer-card.invalid .customizer-title {
+      color: #991b1b;
+    }
+
+    .unit-box {
+      background: #fff;
+      border: 1px solid #d1fae5;
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .unit-box:last-child {
+      margin-bottom: 0;
+    }
+
+    .unit-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #1f2937;
+      margin-bottom: 7px;
+    }
+
+    .sub-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #4b5563;
+      margin: 8px 0 5px;
+    }
+
+    .chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      color: #374151;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+      font-weight: 600;
+    }
+
     .bottom-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
-      margin-top: 6px;
+      margin-top: 16px;
     }
 
-    @media (max-width: 680px) {
+    @media (max-width: 720px) {
       .bottom-grid {
         grid-template-columns: 1fr;
       }
@@ -293,7 +375,7 @@
     }
 
     .checkout-inner {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
     }
 
@@ -494,6 +576,8 @@
 
     <div class="menu-grid" id="menu-grid"></div>
 
+    <div class="customizers-wrap" id="customizers-wrap"></div>
+
     <div class="bottom-grid">
       <section class="section-block">
         <h2>Forma de pago</h2>
@@ -594,7 +678,7 @@
     </div>
   </footer>
 
-  <!-- Modal para editar precios sin tocar el código -->
+  <!-- Modal editor de precios sin tocar el código -->
   <div id="price-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-header">
@@ -638,11 +722,36 @@
     const db = getFirestore(app);
     const PRICES_DOC_REF = doc(db, "menuConfig", "carta");
 
+    const ICED_TYPES = [
+      "Caramel Macchiato",
+      "Mocha Latte",
+      "Café helado",
+      "Chocolate helado",
+      "Iced dulce de leche",
+      "Iced matcha latte"
+    ];
+
+    const HOTCAKE_TOPPINGS = [
+      "Caramelo",
+      "Chocolate",
+      "Crema de avellana",
+      "Frutilla",
+      "Pistachos",
+      "Dulce de leche",
+      "Frambuesa"
+    ];
+
+    const HOTCAKE_FRUITS = [
+      "Frutilla",
+      "Arándano",
+      "Plátano"
+    ];
+
     const CATEGORIAS_BASE = [
       {
         category: "Café helados",
         items: [
-          { id: "iced", name: "iced", price: 4200 },
+          { id: "iced", name: "iced", price: 4200, customType: "iced" },
           { id: "cafe-helado", name: "café helado", price: 4600 }
         ]
       },
@@ -684,11 +793,11 @@
       {
         category: "Mini hotcakes",
         items: [
-          { id: "hotcakes-azucar", name: "azucar", price: 3800 },
-          { id: "hotcakes-salsa", name: "salsa", price: 4200 },
-          { id: "hotcakes-salsa-1-fruta", name: "con salsa y una fruta", price: 4600 },
-          { id: "hotcakes-salsa-2-frutas", name: "con salsa y 2 frutas", price: 4800 },
-          { id: "hotcakes-salsa-crema-2-frutas", name: "salsa, crema y 2 frutas", price: 5200 }
+          { id: "hotcakes-azucar", name: "azucar", price: 3800, customType: "hotcake", needsTopping: false, fruitLimit: 0 },
+          { id: "hotcakes-salsa", name: "salsa", price: 4200, customType: "hotcake", needsTopping: true, fruitLimit: 0 },
+          { id: "hotcakes-salsa-1-fruta", name: "con salsa y una fruta", price: 4600, customType: "hotcake", needsTopping: true, fruitLimit: 1 },
+          { id: "hotcakes-salsa-2-frutas", name: "con salsa y 2 frutas", price: 4800, customType: "hotcake", needsTopping: true, fruitLimit: 2 },
+          { id: "hotcakes-salsa-crema-2-frutas", name: "salsa, crema y 2 frutas", price: 5200, customType: "hotcake", needsTopping: true, fruitLimit: 2 }
         ]
       },
       {
@@ -708,17 +817,31 @@
       }
     ];
 
-    // Copia mutable en memoria con precios actuales (se sincroniza con Firestore)
     const MENU = CATEGORIAS_BASE.flatMap((cat) =>
       cat.items.map((item) => ({ ...item, basePrice: item.price, category: cat.category }))
     );
 
     const quantities = Object.fromEntries(MENU.map((item) => [item.id, 0]));
+    // Detalle por unidad para items personalizables: { [itemId]: [ { variety, topping, fruits: [] } ] }
+    const unitDetails = {};
+
     const fmtCLP = new Intl.NumberFormat("es-CL", {
       style: "currency",
       currency: "CLP",
       maximumFractionDigits: 0
     });
+
+    function syncUnitDetailsForItem(item) {
+      if (!item.customType) return;
+      const q = quantities[item.id];
+      if (!unitDetails[item.id]) unitDetails[item.id] = [];
+      while (unitDetails[item.id].length < q) {
+        unitDetails[item.id].push({ variety: "", topping: "", fruits: [] });
+      }
+      if (unitDetails[item.id].length > q) {
+        unitDetails[item.id].length = q;
+      }
+    }
 
     function renderMenu() {
       const grid = document.getElementById("menu-grid");
@@ -743,6 +866,116 @@
           }).join("")}
         </section>
       `).join("");
+    }
+
+    function isUnitComplete(item, detail) {
+      if (item.customType === "iced") {
+        return Boolean(detail?.variety);
+      }
+      if (item.customType === "hotcake") {
+        const toppingOk = !item.needsTopping || Boolean(detail?.topping);
+        const fruitsOk = !item.fruitLimit || (Array.isArray(detail?.fruits) && detail.fruits.length === item.fruitLimit);
+        return toppingOk && fruitsOk;
+      }
+      return true;
+    }
+
+    function renderCustomizers() {
+      const wrap = document.getElementById("customizers-wrap");
+      const activeCustomItems = MENU.filter((i) => i.customType && quantities[i.id] > 0);
+
+      if (!activeCustomItems.length) {
+        wrap.innerHTML = "";
+        return;
+      }
+
+      wrap.innerHTML = activeCustomItems.map((item) => {
+        syncUnitDetailsForItem(item);
+        const details = unitDetails[item.id];
+        const allOk = details.every((d) => isUnitComplete(item, d));
+
+        const title = item.customType === "iced"
+          ? `Desglose Iced (${quantities[item.id]})`
+          : `Desglose Mini hotcakes — ${item.name} (${quantities[item.id]})`;
+
+        const unitsHtml = details.map((d, idx) => {
+          if (item.customType === "iced") {
+            return `
+              <div class="unit-box">
+                <div class="unit-label">Iced #${idx + 1}</div>
+                <select class="field-select" data-custom-iced="${item.id}" data-index="${idx}">
+                  <option value="">Selecciona el tipo de iced...</option>
+                  ${ICED_TYPES.map((t) => `<option value="${t}" ${d.variety === t ? "selected" : ""}>${t}</option>`).join("")}
+                </select>
+              </div>
+            `;
+          }
+
+          const toppingHtml = item.needsTopping ? `
+            <span class="sub-label">Topping (elige 1):</span>
+            <div class="chips-grid">
+              ${HOTCAKE_TOPPINGS.map((top) => `
+                <button
+                  type="button"
+                  class="chip-btn ${d.topping === top ? "active" : ""}"
+                  data-hotcake-topping="${item.id}"
+                  data-index="${idx}"
+                  data-value="${top}"
+                >${top}</button>
+              `).join("")}
+            </div>
+          ` : "";
+
+          const fruitsHtml = item.fruitLimit > 0 ? `
+            <span class="sub-label">Frutas (elige ${item.fruitLimit}):</span>
+            <div class="chips-grid">
+              ${HOTCAKE_FRUITS.map((fr) => {
+                const selected = (d.fruits || []).includes(fr);
+                return `
+                  <button
+                    type="button"
+                    class="chip-btn ${selected ? "active" : ""}"
+                    data-hotcake-fruit="${item.id}"
+                    data-index="${idx}"
+                    data-limit="${item.fruitLimit}"
+                    data-value="${fr}"
+                  >${fr}</button>
+                `;
+              }).join("")}
+            </div>
+          ` : "";
+
+          return `
+            <div class="unit-box">
+              <div class="unit-label">Mini hotcakes #${idx + 1}</div>
+              ${toppingHtml || '<div class="item-price">Solo azúcar flor (sin topping extra).</div>'}
+              ${fruitsHtml}
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <section class="customizer-card ${allOk ? "" : "invalid"}" id="customizer-${item.id}">
+            <div class="customizer-title">${title}</div>
+            ${unitsHtml}
+          </section>
+        `;
+      }).join("");
+    }
+
+    function formatItemLabel(item) {
+      if (!item.customType) return item.name;
+      const details = unitDetails[item.id] || [];
+      const parts = details.map((d) => {
+        if (item.customType === "iced") {
+          return d.variety || "tipo por definir";
+        }
+        const extras = [];
+        if (d.topping) extras.push(d.topping);
+        if (d.fruits?.length) extras.push(`frutas: ${d.fruits.join(", ")}`);
+        return extras.length ? `${item.name} (${extras.join(" + ")})` : item.name;
+      });
+      return `${item.name} [${parts.join(" | ")}]`;
     }
 
     function updatePricesOnScreen() {
@@ -916,13 +1149,63 @@
     });
 
     document.addEventListener("click", (e) => {
-      const btn = e.target.closest(".btn-step");
-      if (!btn) return;
-      const id = btn.dataset.id;
-      const action = btn.dataset.action;
-      if (action === "inc") quantities[id] += 1;
-      if (action === "dec") quantities[id] = Math.max(0, quantities[id] - 1);
-      updateSummary();
+      const stepBtn = e.target.closest(".btn-step");
+      if (stepBtn) {
+        const id = stepBtn.dataset.id;
+        const action = stepBtn.dataset.action;
+        const item = MENU.find((m) => m.id === id);
+        if (action === "inc") quantities[id] += 1;
+        if (action === "dec") quantities[id] = Math.max(0, quantities[id] - 1);
+        if (item) syncUnitDetailsForItem(item);
+        renderCustomizers();
+        updateSummary();
+        return;
+      }
+
+      const topBtn = e.target.closest("[data-hotcake-topping]");
+      if (topBtn) {
+        const id = topBtn.dataset.hotcakeTopping;
+        const idx = Number(topBtn.dataset.index);
+        const val = topBtn.dataset.value;
+        const detail = unitDetails[id]?.[idx];
+        if (!detail) return;
+        detail.topping = detail.topping === val ? "" : val;
+        renderCustomizers();
+        return;
+      }
+
+      const fruitBtn = e.target.closest("[data-hotcake-fruit]");
+      if (fruitBtn) {
+        const id = fruitBtn.dataset.hotcakeFruit;
+        const idx = Number(fruitBtn.dataset.index);
+        const limit = Number(fruitBtn.dataset.limit);
+        const val = fruitBtn.dataset.value;
+        const detail = unitDetails[id]?.[idx];
+        if (!detail) return;
+        const current = new Set(detail.fruits || []);
+        if (current.has(val)) {
+          current.delete(val);
+        } else {
+          if (current.size >= limit) {
+            const first = current.values().next().value;
+            current.delete(first);
+          }
+          current.add(val);
+        }
+        detail.fruits = Array.from(current);
+        renderCustomizers();
+      }
+    });
+
+    document.addEventListener("change", (e) => {
+      const sel = e.target.closest("[data-custom-iced]");
+      if (!sel) return;
+      const id = sel.dataset.customIced;
+      const idx = Number(sel.dataset.index);
+      if (unitDetails[id]?.[idx]) {
+        unitDetails[id][idx].variety = sel.value;
+        renderCustomizers();
+      }
     });
 
     document.querySelectorAll('input[name="propina-modo"]').forEach((radio) => {
@@ -932,13 +1215,17 @@
     document.getElementById("tip-amount-input").addEventListener("input", updateSummary);
 
     document.getElementById("btn-clear").addEventListener("click", () => {
-      for (const id of Object.keys(quantities)) quantities[id] = 0;
+      for (const id of Object.keys(quantities)) {
+        quantities[id] = 0;
+        unitDetails[id] = [];
+      }
       document.getElementById("cliente-nombre").value = "";
       document.querySelector('input[name="propina-modo"][value="none"]').checked = true;
       document.getElementById("tip-percent-input").value = "";
       document.getElementById("tip-amount-input").value = "";
       document.getElementById("observaciones").value = "";
       document.getElementById("status-msg").textContent = "";
+      renderCustomizers();
       updateSummary();
     });
 
@@ -953,17 +1240,34 @@
         return;
       }
 
-      const items = MENU
-        .filter((item) => quantities[item.id] > 0)
-        .map((item) => ({
-          id: item.id,
-          category: item.category,
-          name: item.name,
-          price: item.price,
-          qty: quantities[item.id]
-        }));
+      const activeItems = MENU.filter((item) => quantities[item.id] > 0);
+      if (!activeItems.length) return;
 
-      if (!items.length) return;
+      for (const item of activeItems) {
+        if (item.customType) {
+          syncUnitDetailsForItem(item);
+          const ok = unitDetails[item.id].every((d) => isUnitComplete(item, d));
+          if (!ok) {
+            renderCustomizers();
+            statusEl.style.color = "#b91c1c";
+            statusEl.textContent = item.customType === "iced"
+              ? "Completa el tipo de cada iced antes de enviar."
+              : "Completa el topping y las frutas de cada mini hotcakes antes de enviar.";
+            document.getElementById(`customizer-${item.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+          }
+        }
+      }
+
+      const items = activeItems.map((item) => ({
+        id: item.id,
+        category: item.category,
+        name: formatItemLabel(item),
+        baseName: item.name,
+        price: item.price,
+        qty: quantities[item.id],
+        details: item.customType ? unitDetails[item.id] : null
+      }));
 
       const paymentMethod = document.querySelector('input[name="pago"]:checked').value;
       const notes = document.getElementById("observaciones").value.trim();
@@ -990,12 +1294,16 @@
           createdAt: serverTimestamp()
         });
 
-        for (const id of Object.keys(quantities)) quantities[id] = 0;
+        for (const id of Object.keys(quantities)) {
+          quantities[id] = 0;
+          unitDetails[id] = [];
+        }
         document.getElementById("cliente-nombre").value = "";
         document.querySelector('input[name="propina-modo"][value="none"]').checked = true;
         document.getElementById("tip-percent-input").value = "";
         document.getElementById("tip-amount-input").value = "";
         document.getElementById("observaciones").value = "";
+        renderCustomizers();
         updateSummary();
         statusEl.style.color = "#15803d";
         statusEl.textContent = `Pedido de ${customerName} enviado a cocina.`;
@@ -1008,6 +1316,7 @@
     });
 
     renderMenu();
+    renderCustomizers();
     updateSummary();
   </script>
 </body>
