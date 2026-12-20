@@ -992,10 +992,11 @@
     });
 
     function getKitchenItemName(item) {
-      if (item.category === "Mini hotcakes") {
-        return `Mini hotcakes — ${item.name}`;
+      const clean = (item.name || "").split("[")[0].trim();
+      if (item.category === "Mini hotcakes" && !clean.toLowerCase().startsWith("mini hotcakes")) {
+        return `Mini hotcakes — ${clean}`;
       }
-      return item.name;
+      return clean;
     }
 
     function syncUnitDetailsForItem(item) {
@@ -1122,24 +1123,6 @@
           }).join("")}
         </section>
       `).join("");
-    }
-
-    function formatItemLabel(item) {
-      const kitchenBase = getKitchenItemName(item);
-      if (!item.customType) return kitchenBase;
-      const details = unitDetails[item.id] || [];
-      const parts = details.map((d) => {
-        if (item.customType === "iced") {
-          const tipo = d.variety || "tipo por definir";
-          const leche = d.milk || "Leche normal";
-          return `${tipo} (${leche})`;
-        }
-        const extras = [];
-        if (d.sauce) extras.push(`Salsa: ${d.sauce}`);
-        if (d.fruits?.length) extras.push(`Frutas: ${d.fruits.join(", ")}`);
-        return extras.length ? `${kitchenBase} (${extras.join(" + ")})` : kitchenBase;
-      });
-      return `${kitchenBase} [${parts.join(" | ")}]`;
     }
 
     function updateMenuLabelsOnScreen() {
@@ -1518,15 +1501,18 @@
         }
       }
 
-      const items = activeItems.map((item) => ({
-        id: item.id,
-        category: item.category,
-        name: formatItemLabel(item),
-        baseName: getKitchenItemName(item),
-        price: item.price,
-        qty: quantities[item.id],
-        details: item.customType ? unitDetails[item.id] : null
-      }));
+      const kitchenItems = activeItems.map((item) => {
+        const kitchenName = getKitchenItemName(item);
+        return {
+          id: item.id,
+          category: item.category,
+          name: kitchenName,
+          baseName: kitchenName,
+          price: item.price,
+          qty: quantities[item.id],
+          details: item.customType ? unitDetails[item.id] : null
+        };
+      });
 
       const notes = document.getElementById("observaciones").value.trim();
       const { subtotal, tipMode, tipPercent, tipAmount, total, paymentMethod, cashReceived, changeDue } = getTotals();
@@ -1539,7 +1525,7 @@
       try {
         await addDoc(collection(db, "pedidos"), {
           customerName,
-          items,
+          items: kitchenItems,
           paymentMethod,
           cashReceived,
           changeDue,
