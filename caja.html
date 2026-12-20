@@ -29,7 +29,7 @@
     }
 
     .container {
-      max-width: 980px;
+      max-width: 1020px;
       margin: 0 auto;
       padding: 16px 18px 24px;
     }
@@ -100,7 +100,7 @@
       column-gap: 16px;
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 760px) {
       .menu-grid {
         column-count: 1;
       }
@@ -120,11 +120,11 @@
     .field-input,
     .field-select {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 11px;
       border: 1.5px solid #d1d5db;
       border-radius: 10px;
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       color: var(--text);
       background: #fff;
     }
@@ -133,18 +133,21 @@
       color: #9ca3af;
     }
 
+    .item-block {
+      border-bottom: 1px solid #eceff3;
+      padding: 7px 0;
+    }
+
+    .item-block:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
     .item-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 7px 0;
-      border-bottom: 1px solid #eceff3;
-    }
-
-    .item-row:last-child {
-      border-bottom: none;
-      padding-bottom: 2px;
     }
 
     .item-name {
@@ -202,42 +205,26 @@
       color: var(--text);
     }
 
-    /* Desglose de unidades (Iced y Mini hotcakes) */
-    .customizers-wrap {
-      margin-top: 16px;
-      display: grid;
-      gap: 12px;
-    }
-
-    .customizer-card {
+    /* Desglose inline justo debajo del ítem seleccionado */
+    .inline-customizer {
+      margin-top: 8px;
       background: #f0fdf4;
       border: 1.5px solid #86efac;
-      border-radius: 14px;
-      padding: 13px 15px;
+      border-radius: 12px;
+      padding: 10px 11px;
     }
 
-    .customizer-card.invalid {
+    .inline-customizer.invalid {
       background: #fef2f2;
       border-color: #fca5a5;
-    }
-
-    .customizer-title {
-      font-size: 1rem;
-      font-weight: 700;
-      margin: 0 0 10px;
-      color: #14532d;
-    }
-
-    .customizer-card.invalid .customizer-title {
-      color: #991b1b;
     }
 
     .unit-box {
       background: #fff;
       border: 1px solid #d1fae5;
-      border-radius: 11px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
     }
 
     .unit-box:last-child {
@@ -245,24 +232,30 @@
     }
 
     .unit-label {
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       font-weight: 700;
       color: #1f2937;
-      margin-bottom: 7px;
+      margin-bottom: 6px;
+    }
+
+    .iced-selects {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
     }
 
     .sub-label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 600;
       color: #4b5563;
-      margin: 8px 0 5px;
+      margin: 7px 0 4px;
     }
 
     .chips-grid {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
     }
 
     .chip-btn {
@@ -270,8 +263,8 @@
       background: #f9fafb;
       color: #374151;
       border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 0.85rem;
+      padding: 4px 9px;
+      font-size: 0.8rem;
       font-weight: 500;
       cursor: pointer;
     }
@@ -287,10 +280,10 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
-      margin-top: 16px;
+      margin-top: 6px;
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 760px) {
       .bottom-grid {
         grid-template-columns: 1fr;
       }
@@ -375,7 +368,7 @@
     }
 
     .checkout-inner {
-      max-width: 980px;
+      max-width: 1020px;
       margin: 0 auto;
     }
 
@@ -457,7 +450,7 @@
       min-height: 1.2em;
     }
 
-    /* Modal editor de precios */
+    /* Modal editor de nombre y precio */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -470,7 +463,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 640px;
+      max-width: 700px;
       max-height: 86vh;
       background: #fff;
       border-radius: 16px;
@@ -520,21 +513,36 @@
       display: grid;
       grid-template-columns: 1fr 120px;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       padding: 5px 0;
       border-bottom: 1px solid #f3f4f6;
+    }
+
+    @media (max-width: 560px) {
+      .price-edit-row {
+        grid-template-columns: 1fr;
+      }
     }
 
     .price-edit-row:last-child {
       border-bottom: none;
     }
 
+    .name-edit-input {
+      padding: 7px 10px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      width: 100%;
+    }
+
     .price-edit-input {
       padding: 7px 10px;
       border: 1.5px solid #d1d5db;
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       text-align: right;
+      width: 100%;
     }
 
     .modal-footer {
@@ -560,7 +568,7 @@
         <h1>Caja — Carta</h1>
         <span class="badge-prov">Carta provisional</span>
       </div>
-      <button type="button" class="btn-edit-prices" id="btn-open-prices">Editar precios</button>
+      <button type="button" class="btn-edit-prices" id="btn-open-prices">Editar nombres y precios</button>
     </div>
 
     <section class="section-block" style="margin-bottom: 16px;">
@@ -575,8 +583,6 @@
     </section>
 
     <div class="menu-grid" id="menu-grid"></div>
-
-    <div class="customizers-wrap" id="customizers-wrap"></div>
 
     <div class="bottom-grid">
       <section class="section-block">
@@ -678,11 +684,11 @@
     </div>
   </footer>
 
-  <!-- Modal editor de precios sin tocar el código -->
+  <!-- Modal para editar nombres y precios sin tocar el código -->
   <div id="price-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>Editar precios de la carta</h3>
+        <h3>Editar nombres y precios de la carta</h3>
         <button type="button" class="modal-close" id="btn-close-prices" aria-label="Cerrar">&times;</button>
       </div>
       <div class="modal-body" id="price-modal-body"></div>
@@ -690,7 +696,7 @@
         <button type="button" class="btn-clear" id="btn-reset-prices">Restablecer base</button>
         <div class="modal-footer-right">
           <button type="button" class="btn-clear" id="btn-cancel-prices">Cancelar</button>
-          <button type="button" class="btn-send" id="btn-save-prices">Guardar precios</button>
+          <button type="button" class="btn-send" id="btn-save-prices">Guardar cambios</button>
         </div>
       </div>
     </div>
@@ -729,6 +735,13 @@
       "Chocolate helado",
       "Iced dulce de leche",
       "Iced matcha latte"
+    ];
+
+    const ICED_MILKS = [
+      "Leche normal",
+      "Leche de vainilla",
+      "Leche sin lactosa",
+      "Not Milk"
     ];
 
     const HOTCAKE_TOPPINGS = [
@@ -818,11 +831,15 @@
     ];
 
     const MENU = CATEGORIAS_BASE.flatMap((cat) =>
-      cat.items.map((item) => ({ ...item, basePrice: item.price, category: cat.category }))
+      cat.items.map((item) => ({
+        ...item,
+        baseName: item.name,
+        basePrice: item.price,
+        category: cat.category
+      }))
     );
 
     const quantities = Object.fromEntries(MENU.map((item) => [item.id, 0]));
-    // Detalle por unidad para items personalizables: { [itemId]: [ { variety, topping, fruits: [] } ] }
     const unitDetails = {};
 
     const fmtCLP = new Intl.NumberFormat("es-CL", {
@@ -836,11 +853,97 @@
       const q = quantities[item.id];
       if (!unitDetails[item.id]) unitDetails[item.id] = [];
       while (unitDetails[item.id].length < q) {
-        unitDetails[item.id].push({ variety: "", topping: "", fruits: [] });
+        unitDetails[item.id].push({ variety: "", milk: "Leche normal", topping: "", fruits: [] });
       }
       if (unitDetails[item.id].length > q) {
         unitDetails[item.id].length = q;
       }
+    }
+
+    function isUnitComplete(item, detail) {
+      if (item.customType === "iced") {
+        return Boolean(detail?.variety) && Boolean(detail?.milk);
+      }
+      if (item.customType === "hotcake") {
+        const toppingOk = !item.needsTopping || Boolean(detail?.topping);
+        const fruitsOk = !item.fruitLimit || (Array.isArray(detail?.fruits) && detail.fruits.length === item.fruitLimit);
+        return toppingOk && fruitsOk;
+      }
+      return true;
+    }
+
+    function renderInlineCustomizerHtml(item) {
+      if (!item.customType || quantities[item.id] <= 0) return "";
+      syncUnitDetailsForItem(item);
+      const details = unitDetails[item.id];
+      const allOk = details.every((d) => isUnitComplete(item, d));
+
+      const unitsHtml = details.map((d, idx) => {
+        if (item.customType === "iced") {
+          return `
+            <div class="unit-box">
+              <div class="unit-label">Iced #${idx + 1}</div>
+              <div class="iced-selects">
+                <select class="field-select" data-custom-iced="${item.id}" data-index="${idx}">
+                  <option value="">Selecciona el tipo de iced...</option>
+                  ${ICED_TYPES.map((t) => `<option value="${t}" ${d.variety === t ? "selected" : ""}>${t}</option>`).join("")}
+                </select>
+                <select class="field-select" data-custom-milk="${item.id}" data-index="${idx}">
+                  ${ICED_MILKS.map((m) => `<option value="${m}" ${d.milk === m ? "selected" : ""}>${m}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+          `;
+        }
+
+        const toppingHtml = item.needsTopping ? `
+          <span class="sub-label">Topping (elige 1):</span>
+          <div class="chips-grid">
+            ${HOTCAKE_TOPPINGS.map((top) => `
+              <button
+                type="button"
+                class="chip-btn ${d.topping === top ? "active" : ""}"
+                data-hotcake-topping="${item.id}"
+                data-index="${idx}"
+                data-value="${top}"
+              >${top}</button>
+            `).join("")}
+          </div>
+        ` : "";
+
+        const fruitsHtml = item.fruitLimit > 0 ? `
+          <span class="sub-label">Frutas (elige ${item.fruitLimit}):</span>
+          <div class="chips-grid">
+            ${HOTCAKE_FRUITS.map((fr) => {
+              const selected = (d.fruits || []).includes(fr);
+              return `
+                <button
+                  type="button"
+                  class="chip-btn ${selected ? "active" : ""}"
+                  data-hotcake-fruit="${item.id}"
+                  data-index="${idx}"
+                  data-limit="${item.fruitLimit}"
+                  data-value="${fr}"
+                >${fr}</button>
+              `;
+            }).join("")}
+          </div>
+        ` : "";
+
+        return `
+          <div class="unit-box">
+            <div class="unit-label">Mini hotcakes #${idx + 1}</div>
+            ${toppingHtml || '<div class="item-price">Solo azúcar flor (sin topping extra).</div>'}
+            ${fruitsHtml}
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="inline-customizer ${allOk ? "" : "invalid"}" id="customizer-${item.id}">
+          ${unitsHtml}
+        </div>
+      `;
     }
 
     function renderMenu() {
@@ -851,16 +954,19 @@
           ${cat.items.map((baseItem) => {
             const item = MENU.find((m) => m.id === baseItem.id);
             return `
-              <div class="item-row">
-                <div>
-                  <div class="item-name">${item.name}</div>
-                  <div class="item-price" id="price-${item.id}">${fmtCLP.format(item.price)}</div>
+              <div class="item-block">
+                <div class="item-row">
+                  <div>
+                    <div class="item-name" id="name-${item.id}">${item.name}</div>
+                    <div class="item-price" id="price-${item.id}">${fmtCLP.format(item.price)}</div>
+                  </div>
+                  <div class="stepper">
+                    <button type="button" class="btn-step" data-action="dec" data-id="${item.id}" aria-label="Restar ${item.name}">−</button>
+                    <span class="qty" id="qty-${item.id}">${quantities[item.id]}</span>
+                    <button type="button" class="btn-step plus" data-action="inc" data-id="${item.id}" aria-label="Sumar ${item.name}">+</button>
+                  </div>
                 </div>
-                <div class="stepper">
-                  <button type="button" class="btn-step" data-action="dec" data-id="${item.id}" aria-label="Restar ${item.name}">−</button>
-                  <span class="qty" id="qty-${item.id}">${quantities[item.id]}</span>
-                  <button type="button" class="btn-step plus" data-action="inc" data-id="${item.id}" aria-label="Sumar ${item.name}">+</button>
-                </div>
+                ${renderInlineCustomizerHtml(item)}
               </div>
             `;
           }).join("")}
@@ -868,107 +974,14 @@
       `).join("");
     }
 
-    function isUnitComplete(item, detail) {
-      if (item.customType === "iced") {
-        return Boolean(detail?.variety);
-      }
-      if (item.customType === "hotcake") {
-        const toppingOk = !item.needsTopping || Boolean(detail?.topping);
-        const fruitsOk = !item.fruitLimit || (Array.isArray(detail?.fruits) && detail.fruits.length === item.fruitLimit);
-        return toppingOk && fruitsOk;
-      }
-      return true;
-    }
-
-    function renderCustomizers() {
-      const wrap = document.getElementById("customizers-wrap");
-      const activeCustomItems = MENU.filter((i) => i.customType && quantities[i.id] > 0);
-
-      if (!activeCustomItems.length) {
-        wrap.innerHTML = "";
-        return;
-      }
-
-      wrap.innerHTML = activeCustomItems.map((item) => {
-        syncUnitDetailsForItem(item);
-        const details = unitDetails[item.id];
-        const allOk = details.every((d) => isUnitComplete(item, d));
-
-        const title = item.customType === "iced"
-          ? `Desglose Iced (${quantities[item.id]})`
-          : `Desglose Mini hotcakes — ${item.name} (${quantities[item.id]})`;
-
-        const unitsHtml = details.map((d, idx) => {
-          if (item.customType === "iced") {
-            return `
-              <div class="unit-box">
-                <div class="unit-label">Iced #${idx + 1}</div>
-                <select class="field-select" data-custom-iced="${item.id}" data-index="${idx}">
-                  <option value="">Selecciona el tipo de iced...</option>
-                  ${ICED_TYPES.map((t) => `<option value="${t}" ${d.variety === t ? "selected" : ""}>${t}</option>`).join("")}
-                </select>
-              </div>
-            `;
-          }
-
-          const toppingHtml = item.needsTopping ? `
-            <span class="sub-label">Topping (elige 1):</span>
-            <div class="chips-grid">
-              ${HOTCAKE_TOPPINGS.map((top) => `
-                <button
-                  type="button"
-                  class="chip-btn ${d.topping === top ? "active" : ""}"
-                  data-hotcake-topping="${item.id}"
-                  data-index="${idx}"
-                  data-value="${top}"
-                >${top}</button>
-              `).join("")}
-            </div>
-          ` : "";
-
-          const fruitsHtml = item.fruitLimit > 0 ? `
-            <span class="sub-label">Frutas (elige ${item.fruitLimit}):</span>
-            <div class="chips-grid">
-              ${HOTCAKE_FRUITS.map((fr) => {
-                const selected = (d.fruits || []).includes(fr);
-                return `
-                  <button
-                    type="button"
-                    class="chip-btn ${selected ? "active" : ""}"
-                    data-hotcake-fruit="${item.id}"
-                    data-index="${idx}"
-                    data-limit="${item.fruitLimit}"
-                    data-value="${fr}"
-                  >${fr}</button>
-                `;
-              }).join("")}
-            </div>
-          ` : "";
-
-          return `
-            <div class="unit-box">
-              <div class="unit-label">Mini hotcakes #${idx + 1}</div>
-              ${toppingHtml || '<div class="item-price">Solo azúcar flor (sin topping extra).</div>'}
-              ${fruitsHtml}
-            </div>
-          `;
-        }).join("");
-
-        return `
-          <section class="customizer-card ${allOk ? "" : "invalid"}" id="customizer-${item.id}">
-            <div class="customizer-title">${title}</div>
-            ${unitsHtml}
-          </section>
-        `;
-      }).join("");
-    }
-
     function formatItemLabel(item) {
       if (!item.customType) return item.name;
       const details = unitDetails[item.id] || [];
       const parts = details.map((d) => {
         if (item.customType === "iced") {
-          return d.variety || "tipo por definir";
+          const tipo = d.variety || "tipo por definir";
+          const leche = d.milk || "Leche normal";
+          return `${tipo} (${leche})`;
         }
         const extras = [];
         if (d.topping) extras.push(d.topping);
@@ -978,9 +991,11 @@
       return `${item.name} [${parts.join(" | ")}]`;
     }
 
-    function updatePricesOnScreen() {
+    function updateMenuLabelsOnScreen() {
       for (const item of MENU) {
+        const nameEl = document.getElementById(`name-${item.id}`);
         const priceEl = document.getElementById(`price-${item.id}`);
+        if (nameEl) nameEl.textContent = item.name;
         if (priceEl) priceEl.textContent = fmtCLP.format(item.price);
       }
       updateSummary();
@@ -1054,22 +1069,28 @@
       document.getElementById("btn-send").disabled = totalCount === 0;
     }
 
-    // Escuchar precios guardados en Firestore en tiempo real
+    // Escuchar nombres y precios guardados en Firestore en tiempo real
     onSnapshot(PRICES_DOC_REF, (snap) => {
       if (!snap.exists()) return;
-      const saved = snap.data().prices || {};
+      const data = snap.data();
+      const savedPrices = data.prices || {};
+      const savedNames = data.names || {};
       for (const item of MENU) {
-        const val = saved[item.id];
+        const val = savedPrices[item.id];
         if (typeof val === "number" && Number.isFinite(val) && val >= 0) {
           item.price = Math.round(val);
         }
+        const label = savedNames[item.id];
+        if (typeof label === "string" && label.trim()) {
+          item.name = label.trim();
+        }
       }
-      updatePricesOnScreen();
+      updateMenuLabelsOnScreen();
     }, (err) => {
-      console.error("Error leyendo precios:", err);
+      console.error("Error leyendo configuración de carta:", err);
     });
 
-    // Modal Editar Precios
+    // Modal Editar Nombres y Precios
     const priceModal = document.getElementById("price-modal");
     const priceModalBody = document.getElementById("price-modal-body");
 
@@ -1081,11 +1102,16 @@
             const item = MENU.find((m) => m.id === baseItem.id);
             return `
               <div class="price-edit-row">
-                <span>${item.name}</span>
+                <input
+                  type="text"
+                  class="name-edit-input"
+                  data-name-id="${item.id}"
+                  value="${item.name.replace(/"/g, "&quot;")}"
+                />
                 <input
                   type="number"
                   class="price-edit-input"
-                  data-id="${item.id}"
+                  data-price-id="${item.id}"
                   min="0"
                   step="10"
                   value="${item.price}"
@@ -1110,19 +1136,32 @@
     });
 
     document.getElementById("btn-reset-prices").addEventListener("click", () => {
-      priceModalBody.querySelectorAll(".price-edit-input").forEach((input) => {
-        const item = MENU.find((m) => m.id === input.dataset.id);
+      priceModalBody.querySelectorAll("[data-price-id]").forEach((input) => {
+        const item = MENU.find((m) => m.id === input.dataset.priceId);
         if (item) input.value = item.basePrice;
+      });
+      priceModalBody.querySelectorAll("[data-name-id]").forEach((input) => {
+        const item = MENU.find((m) => m.id === input.dataset.nameId);
+        if (item) input.value = item.baseName;
       });
     });
 
     document.getElementById("btn-save-prices").addEventListener("click", async () => {
       const pricesMap = {};
-      priceModalBody.querySelectorAll(".price-edit-input").forEach((input) => {
+      const namesMap = {};
+
+      priceModalBody.querySelectorAll("[data-price-id]").forEach((input) => {
         const raw = parseFloat(input.value);
-        const item = MENU.find((m) => m.id === input.dataset.id);
+        const item = MENU.find((m) => m.id === input.dataset.priceId);
         if (!item) return;
         pricesMap[item.id] = Number.isFinite(raw) && raw >= 0 ? Math.round(raw) : item.basePrice;
+      });
+
+      priceModalBody.querySelectorAll("[data-name-id]").forEach((input) => {
+        const clean = input.value.trim();
+        const item = MENU.find((m) => m.id === input.dataset.nameId);
+        if (!item) return;
+        namesMap[item.id] = clean || item.baseName;
       });
 
       const saveBtn = document.getElementById("btn-save-prices");
@@ -1130,21 +1169,26 @@
       saveBtn.textContent = "Guardando...";
 
       try {
-        await setDoc(PRICES_DOC_REF, { prices: pricesMap, updatedAt: serverTimestamp() }, { merge: true });
+        await setDoc(
+          PRICES_DOC_REF,
+          { prices: pricesMap, names: namesMap, updatedAt: serverTimestamp() },
+          { merge: true }
+        );
         for (const item of MENU) {
           if (pricesMap[item.id] !== undefined) item.price = pricesMap[item.id];
+          if (namesMap[item.id] !== undefined) item.name = namesMap[item.id];
         }
-        updatePricesOnScreen();
+        updateMenuLabelsOnScreen();
         closePriceModal();
         const statusEl = document.getElementById("status-msg");
         statusEl.style.color = "#15803d";
-        statusEl.textContent = "Precios actualizados en Firestore.";
+        statusEl.textContent = "Nombres y precios actualizados en Firestore.";
       } catch (err) {
         console.error(err);
-        alert("No se pudieron guardar los precios. Revisa las reglas de Firestore.");
+        alert("No se pudieron guardar los cambios. Revisa las reglas de Firestore.");
       } finally {
         saveBtn.disabled = false;
-        saveBtn.textContent = "Guardar precios";
+        saveBtn.textContent = "Guardar cambios";
       }
     });
 
@@ -1157,7 +1201,7 @@
         if (action === "inc") quantities[id] += 1;
         if (action === "dec") quantities[id] = Math.max(0, quantities[id] - 1);
         if (item) syncUnitDetailsForItem(item);
-        renderCustomizers();
+        renderMenu();
         updateSummary();
         return;
       }
@@ -1170,7 +1214,8 @@
         const detail = unitDetails[id]?.[idx];
         if (!detail) return;
         detail.topping = detail.topping === val ? "" : val;
-        renderCustomizers();
+        renderMenu();
+        updateSummary();
         return;
       }
 
@@ -1193,18 +1238,33 @@
           current.add(val);
         }
         detail.fruits = Array.from(current);
-        renderCustomizers();
+        renderMenu();
+        updateSummary();
       }
     });
 
     document.addEventListener("change", (e) => {
-      const sel = e.target.closest("[data-custom-iced]");
-      if (!sel) return;
-      const id = sel.dataset.customIced;
-      const idx = Number(sel.dataset.index);
-      if (unitDetails[id]?.[idx]) {
-        unitDetails[id][idx].variety = sel.value;
-        renderCustomizers();
+      const icedSel = e.target.closest("[data-custom-iced]");
+      if (icedSel) {
+        const id = icedSel.dataset.customIced;
+        const idx = Number(icedSel.dataset.index);
+        if (unitDetails[id]?.[idx]) {
+          unitDetails[id][idx].variety = icedSel.value;
+          renderMenu();
+          updateSummary();
+        }
+        return;
+      }
+
+      const milkSel = e.target.closest("[data-custom-milk]");
+      if (milkSel) {
+        const id = milkSel.dataset.customMilk;
+        const idx = Number(milkSel.dataset.index);
+        if (unitDetails[id]?.[idx]) {
+          unitDetails[id][idx].milk = milkSel.value;
+          renderMenu();
+          updateSummary();
+        }
       }
     });
 
@@ -1225,7 +1285,7 @@
       document.getElementById("tip-amount-input").value = "";
       document.getElementById("observaciones").value = "";
       document.getElementById("status-msg").textContent = "";
-      renderCustomizers();
+      renderMenu();
       updateSummary();
     });
 
@@ -1248,10 +1308,11 @@
           syncUnitDetailsForItem(item);
           const ok = unitDetails[item.id].every((d) => isUnitComplete(item, d));
           if (!ok) {
-            renderCustomizers();
+            renderMenu();
+            updateSummary();
             statusEl.style.color = "#b91c1c";
             statusEl.textContent = item.customType === "iced"
-              ? "Completa el tipo de cada iced antes de enviar."
+              ? "Completa el tipo y la leche de cada iced antes de enviar."
               : "Completa el topping y las frutas de cada mini hotcakes antes de enviar.";
             document.getElementById(`customizer-${item.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
             return;
@@ -1303,7 +1364,7 @@
         document.getElementById("tip-percent-input").value = "";
         document.getElementById("tip-amount-input").value = "";
         document.getElementById("observaciones").value = "";
-        renderCustomizers();
+        renderMenu();
         updateSummary();
         statusEl.style.color = "#15803d";
         statusEl.textContent = `Pedido de ${customerName} enviado a cocina.`;
@@ -1316,7 +1377,6 @@
     });
 
     renderMenu();
-    renderCustomizers();
     updateSummary();
   </script>
 </body>
