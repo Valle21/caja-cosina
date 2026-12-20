@@ -238,4 +238,777 @@
     }
 
     .radio-label input {
-      accent-color: #111827
+      accent-color: #111827;
+      width: 18px;
+      height: 18px;
+      margin: 0;
+    }
+
+    .tip-custom-row {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tip-preview {
+      font-size: 0.93rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 76px;
+      margin-top: 4px;
+      padding: 11px 13px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      color: var(--text);
+      resize: vertical;
+      background: #fff;
+    }
+
+    textarea::placeholder {
+      color: #9ca3af;
+    }
+
+    .checkout-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bar-bg);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 12px 18px 16px;
+    }
+
+    .checkout-inner {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .summary-line {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .summary-count {
+      font-size: 0.98rem;
+      color: var(--muted);
+    }
+
+    .summary-breakdown {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .summary-total-wrap {
+      text-align: right;
+    }
+
+    .summary-label {
+      font-size: 0.76rem;
+      letter-spacing: 0.06em;
+      color: var(--text);
+      display: block;
+    }
+
+    .summary-total {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--green);
+      line-height: 1.1;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+    }
+
+    .btn-clear {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-send {
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: none;
+      background: var(--green);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-send:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      text-align: center;
+      color: var(--green-dark);
+      min-height: 1.2em;
+    }
+
+    /* Modal editor de precios */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.55);
+      z-index: 1000;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: 86vh;
+      background: #fff;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      font-size: 1.4rem;
+      line-height: 1;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .price-cat-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+      color: #374151;
+    }
+
+    .price-edit-row {
+      display: grid;
+      grid-template-columns: 1fr 120px;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    .price-edit-row:last-child {
+      border-bottom: none;
+    }
+
+    .price-edit-input {
+      padding: 7px 10px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      text-align: right;
+    }
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: #f9fafb;
+    }
+
+    .modal-footer-right {
+      display: flex;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="header-row">
+      <div class="header-left">
+        <h1>Caja — Carta</h1>
+        <span class="badge-prov">Carta provisional</span>
+      </div>
+      <button type="button" class="btn-edit-prices" id="btn-open-prices">Editar precios</button>
+    </div>
+
+    <section class="section-block" style="margin-bottom: 16px;">
+      <h2>Nombre del pedido</h2>
+      <input
+        type="text"
+        id="cliente-nombre"
+        class="field-input"
+        placeholder="Ej.: Camila, Mesa 2, Pedido verde..."
+        autocomplete="off"
+      />
+    </section>
+
+    <div class="menu-grid" id="menu-grid"></div>
+
+    <div class="bottom-grid">
+      <section class="section-block">
+        <h2>Forma de pago</h2>
+        <div class="payment-group">
+          <label class="radio-label">
+            <input type="radio" name="pago" value="Efectivo" checked />
+            Efectivo
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="pago" value="Transferencia" />
+            Transferencia
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="pago" value="Débito" />
+            Débito
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="pago" value="Crédito" />
+            Crédito
+          </label>
+        </div>
+      </section>
+
+      <section class="section-block">
+        <h2>Propina</h2>
+        <div class="tip-group">
+          <label class="radio-label">
+            <input type="radio" name="propina-modo" value="none" checked />
+            Sin propina
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="propina-modo" value="10" />
+            10%
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="propina-modo" value="percent" />
+            % manual
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="propina-modo" value="amount" />
+            Monto manual
+          </label>
+        </div>
+
+        <div id="wrap-tip-percent" class="tip-custom-row hidden">
+          <input
+            type="number"
+            id="tip-percent-input"
+            class="field-input"
+            min="0"
+            max="100"
+            step="0.5"
+            placeholder="Ej.: 5, 12, 15..."
+          />
+          <span class="tip-preview" id="tip-percent-preview">$0</span>
+        </div>
+
+        <div id="wrap-tip-amount" class="tip-custom-row hidden">
+          <input
+            type="number"
+            id="tip-amount-input"
+            class="field-input"
+            min="0"
+            step="100"
+            placeholder="Monto fijo en CLP (ej.: 1000)"
+          />
+          <span class="tip-preview" id="tip-amount-preview">$0</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="section-block" style="margin-top: 16px;">
+      <h2>Observaciones</h2>
+      <textarea
+        id="observaciones"
+        placeholder="Ej.: sin azúcar, leche sin lactosa, sin hielo..."
+      ></textarea>
+    </section>
+  </main>
+
+  <footer class="checkout-bar">
+    <div class="checkout-inner">
+      <div class="summary-line">
+        <div>
+          <div class="summary-count" id="count-label">Productos: 0</div>
+          <div class="summary-breakdown" id="breakdown-label">Subtotal: $0 • Propina: $0</div>
+        </div>
+        <div class="summary-total-wrap">
+          <span class="summary-label">TOTAL</span>
+          <span class="summary-total" id="total-label">$0</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn-clear" id="btn-clear">Limpiar pedido</button>
+        <button type="button" class="btn-send" id="btn-send" disabled>Enviar a cocina</button>
+      </div>
+      <div class="status" id="status-msg"></div>
+    </div>
+  </footer>
+
+  <!-- Modal para editar precios sin tocar el código -->
+  <div id="price-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Editar precios de la carta</h3>
+        <button type="button" class="modal-close" id="btn-close-prices" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body" id="price-modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-clear" id="btn-reset-prices">Restablecer base</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn-clear" id="btn-cancel-prices">Cancelar</button>
+          <button type="button" class="btn-send" id="btn-save-prices">Guardar precios</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      doc,
+      setDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAHYtFIYTe7SNWAHDmxYiYCxwNWi2JjC2I",
+      authDomain: "caja-cocina-728af.firebaseapp.com",
+      projectId: "caja-cocina-728af",
+      storageBucket: "caja-cocina-728af.firebasestorage.app",
+      messagingSenderId: "228843746838",
+      appId: "1:228843746838:web:d67222f34e376186a22737",
+      measurementId: "G-G5BNX3B070"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const PRICES_DOC_REF = doc(db, "menuConfig", "carta");
+
+    const CATEGORIAS_BASE = [
+      {
+        category: "Café helados",
+        items: [
+          { id: "iced", name: "iced", price: 4200 },
+          { id: "cafe-helado", name: "café helado", price: 4600 }
+        ]
+      },
+      {
+        category: "Café calientes",
+        items: [
+          { id: "espresso-corto", name: "Café Espresso Corto", price: 2900 },
+          { id: "americano", name: "Café americano", price: 2900 },
+          { id: "cortado", name: "Café Cortado", price: 3300 },
+          { id: "capuccino", name: "Capuccino", price: 3400 },
+          { id: "mokaccino", name: "Mokaccino", price: 3400 },
+          { id: "latte-macchiato", name: "Latte Macchiato", price: 3400 },
+          { id: "chocolate", name: "Chocolate", price: 2900 },
+          { id: "chocolate-con-leche", name: "Chocolate con leche", price: 3400 },
+          { id: "capuchino-vainilla", name: "Capuchino Vainilla", price: 3400 }
+        ]
+      },
+      {
+        category: "Té y bebidas",
+        items: [
+          { id: "te", name: "té", price: 2500 },
+          { id: "bebida", name: "bebida", price: 2000 }
+        ]
+      },
+      {
+        category: "Pan de queso",
+        items: [
+          { id: "pan-queso-6", name: "pan queso 6 unidades", price: 3500 }
+        ]
+      },
+      {
+        category: "Jugos naturales",
+        items: [
+          { id: "jugo-frambuesa", name: "frambuesa", price: 3990 },
+          { id: "jugo-frutilla", name: "frutilla", price: 3990 },
+          { id: "jugo-arandano", name: "arandano", price: 3990 }
+        ]
+      },
+      {
+        category: "Mini hotcakes",
+        items: [
+          { id: "hotcakes-azucar", name: "azucar", price: 3800 },
+          { id: "hotcakes-salsa", name: "salsa", price: 4200 },
+          { id: "hotcakes-salsa-1-fruta", name: "con salsa y una fruta", price: 4600 },
+          { id: "hotcakes-salsa-2-frutas", name: "con salsa y 2 frutas", price: 4800 },
+          { id: "hotcakes-salsa-crema-2-frutas", name: "salsa, crema y 2 frutas", price: 5200 }
+        ]
+      },
+      {
+        category: "Mini brownie",
+        items: [
+          { id: "brownie-azucar-salsa-choc", name: "azucar y salsa de chocolate", price: 3900 },
+          { id: "brownie-azucar-salsa-choc-frutilla", name: "azucar y salsa de chocolate y frutilla", price: 4200 }
+        ]
+      },
+      {
+        category: "Combos",
+        items: [
+          { id: "combo-del-dia", name: "café americano o té o bebida + del dia", price: 5990 },
+          { id: "combo-kuchen", name: "café americano o té o bebida + kuchen", price: 5990 },
+          { id: "combo-bolleria", name: "café americano o té o bebida + canasto o rollo de canela etc, media luna", price: 5990 }
+        ]
+      }
+    ];
+
+    // Copia mutable en memoria con precios actuales (se sincroniza con Firestore)
+    const MENU = CATEGORIAS_BASE.flatMap((cat) =>
+      cat.items.map((item) => ({ ...item, basePrice: item.price, category: cat.category }))
+    );
+
+    const quantities = Object.fromEntries(MENU.map((item) => [item.id, 0]));
+    const fmtCLP = new Intl.NumberFormat("es-CL", {
+      style: "currency",
+      currency: "CLP",
+      maximumFractionDigits: 0
+    });
+
+    function renderMenu() {
+      const grid = document.getElementById("menu-grid");
+      grid.innerHTML = CATEGORIAS_BASE.map((cat) => `
+        <section class="category-card">
+          <div class="category-title">${cat.category}</div>
+          ${cat.items.map((baseItem) => {
+            const item = MENU.find((m) => m.id === baseItem.id);
+            return `
+              <div class="item-row">
+                <div>
+                  <div class="item-name">${item.name}</div>
+                  <div class="item-price" id="price-${item.id}">${fmtCLP.format(item.price)}</div>
+                </div>
+                <div class="stepper">
+                  <button type="button" class="btn-step" data-action="dec" data-id="${item.id}" aria-label="Restar ${item.name}">−</button>
+                  <span class="qty" id="qty-${item.id}">${quantities[item.id]}</span>
+                  <button type="button" class="btn-step plus" data-action="inc" data-id="${item.id}" aria-label="Sumar ${item.name}">+</button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </section>
+      `).join("");
+    }
+
+    function updatePricesOnScreen() {
+      for (const item of MENU) {
+        const priceEl = document.getElementById(`price-${item.id}`);
+        if (priceEl) priceEl.textContent = fmtCLP.format(item.price);
+      }
+      updateSummary();
+    }
+
+    function getTipMode() {
+      return document.querySelector('input[name="propina-modo"]:checked').value;
+    }
+
+    function syncTipInputsVisibility() {
+      const mode = getTipMode();
+      document.getElementById("wrap-tip-percent").classList.toggle("hidden", mode !== "percent");
+      document.getElementById("wrap-tip-amount").classList.toggle("hidden", mode !== "amount");
+    }
+
+    function getTotals() {
+      let totalCount = 0;
+      let subtotal = 0;
+
+      for (const item of MENU) {
+        const q = quantities[item.id];
+        totalCount += q;
+        subtotal += q * item.price;
+      }
+
+      const tipMode = getTipMode();
+      let tipPercent = 0;
+      let tipAmount = 0;
+
+      if (tipMode === "10") {
+        tipPercent = 10;
+        tipAmount = Math.round(subtotal * 0.1);
+      } else if (tipMode === "percent") {
+        const rawPct = parseFloat(document.getElementById("tip-percent-input").value);
+        tipPercent = Number.isFinite(rawPct) && rawPct > 0 ? Math.min(rawPct, 100) : 0;
+        tipAmount = Math.round(subtotal * (tipPercent / 100));
+      } else if (tipMode === "amount") {
+        const rawAmt = parseFloat(document.getElementById("tip-amount-input").value);
+        tipAmount = Number.isFinite(rawAmt) && rawAmt > 0 ? Math.round(rawAmt) : 0;
+      }
+
+      const total = subtotal + tipAmount;
+      return { totalCount, subtotal, tipMode, tipPercent, tipAmount, total };
+    }
+
+    function updateSummary() {
+      syncTipInputsVisibility();
+      const { totalCount, subtotal, tipMode, tipPercent, tipAmount, total } = getTotals();
+
+      for (const item of MENU) {
+        const q = quantities[item.id];
+        const qtyEl = document.getElementById(`qty-${item.id}`);
+        if (qtyEl) {
+          qtyEl.textContent = q;
+          qtyEl.classList.toggle("active", q > 0);
+        }
+      }
+
+      document.getElementById("tip-percent-preview").textContent = fmtCLP.format(tipMode === "percent" ? tipAmount : 0);
+      document.getElementById("tip-amount-preview").textContent = fmtCLP.format(tipMode === "amount" ? tipAmount : 0);
+
+      const propinaLabel =
+        tipMode === "10" ? `Propina 10%: ${fmtCLP.format(tipAmount)}` :
+        tipMode === "percent" ? `Propina ${tipPercent}%: ${fmtCLP.format(tipAmount)}` :
+        tipMode === "amount" ? `Propina fija: ${fmtCLP.format(tipAmount)}` :
+        "Propina: $0";
+
+      document.getElementById("count-label").textContent = `Productos: ${totalCount}`;
+      document.getElementById("breakdown-label").textContent = `Subtotal: ${fmtCLP.format(subtotal)} • ${propinaLabel}`;
+      document.getElementById("total-label").textContent = fmtCLP.format(total);
+      document.getElementById("btn-send").disabled = totalCount === 0;
+    }
+
+    // Escuchar precios guardados en Firestore en tiempo real
+    onSnapshot(PRICES_DOC_REF, (snap) => {
+      if (!snap.exists()) return;
+      const saved = snap.data().prices || {};
+      for (const item of MENU) {
+        const val = saved[item.id];
+        if (typeof val === "number" && Number.isFinite(val) && val >= 0) {
+          item.price = Math.round(val);
+        }
+      }
+      updatePricesOnScreen();
+    }, (err) => {
+      console.error("Error leyendo precios:", err);
+    });
+
+    // Modal Editar Precios
+    const priceModal = document.getElementById("price-modal");
+    const priceModalBody = document.getElementById("price-modal-body");
+
+    function openPriceModal() {
+      priceModalBody.innerHTML = CATEGORIAS_BASE.map((cat) => `
+        <div>
+          <div class="price-cat-title">${cat.category}</div>
+          ${cat.items.map((baseItem) => {
+            const item = MENU.find((m) => m.id === baseItem.id);
+            return `
+              <div class="price-edit-row">
+                <span>${item.name}</span>
+                <input
+                  type="number"
+                  class="price-edit-input"
+                  data-id="${item.id}"
+                  min="0"
+                  step="10"
+                  value="${item.price}"
+                />
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
+      priceModal.classList.remove("hidden");
+    }
+
+    function closePriceModal() {
+      priceModal.classList.add("hidden");
+    }
+
+    document.getElementById("btn-open-prices").addEventListener("click", openPriceModal);
+    document.getElementById("btn-close-prices").addEventListener("click", closePriceModal);
+    document.getElementById("btn-cancel-prices").addEventListener("click", closePriceModal);
+    priceModal.addEventListener("click", (e) => {
+      if (e.target === priceModal) closePriceModal();
+    });
+
+    document.getElementById("btn-reset-prices").addEventListener("click", () => {
+      priceModalBody.querySelectorAll(".price-edit-input").forEach((input) => {
+        const item = MENU.find((m) => m.id === input.dataset.id);
+        if (item) input.value = item.basePrice;
+      });
+    });
+
+    document.getElementById("btn-save-prices").addEventListener("click", async () => {
+      const pricesMap = {};
+      priceModalBody.querySelectorAll(".price-edit-input").forEach((input) => {
+        const raw = parseFloat(input.value);
+        const item = MENU.find((m) => m.id === input.dataset.id);
+        if (!item) return;
+        pricesMap[item.id] = Number.isFinite(raw) && raw >= 0 ? Math.round(raw) : item.basePrice;
+      });
+
+      const saveBtn = document.getElementById("btn-save-prices");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Guardando...";
+
+      try {
+        await setDoc(PRICES_DOC_REF, { prices: pricesMap, updatedAt: serverTimestamp() }, { merge: true });
+        for (const item of MENU) {
+          if (pricesMap[item.id] !== undefined) item.price = pricesMap[item.id];
+        }
+        updatePricesOnScreen();
+        closePriceModal();
+        const statusEl = document.getElementById("status-msg");
+        statusEl.style.color = "#15803d";
+        statusEl.textContent = "Precios actualizados en Firestore.";
+      } catch (err) {
+        console.error(err);
+        alert("No se pudieron guardar los precios. Revisa las reglas de Firestore.");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Guardar precios";
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".btn-step");
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      if (action === "inc") quantities[id] += 1;
+      if (action === "dec") quantities[id] = Math.max(0, quantities[id] - 1);
+      updateSummary();
+    });
+
+    document.querySelectorAll('input[name="propina-modo"]').forEach((radio) => {
+      radio.addEventListener("change", updateSummary);
+    });
+    document.getElementById("tip-percent-input").addEventListener("input", updateSummary);
+    document.getElementById("tip-amount-input").addEventListener("input", updateSummary);
+
+    document.getElementById("btn-clear").addEventListener("click", () => {
+      for (const id of Object.keys(quantities)) quantities[id] = 0;
+      document.getElementById("cliente-nombre").value = "";
+      document.querySelector('input[name="propina-modo"][value="none"]').checked = true;
+      document.getElementById("tip-percent-input").value = "";
+      document.getElementById("tip-amount-input").value = "";
+      document.getElementById("observaciones").value = "";
+      document.getElementById("status-msg").textContent = "";
+      updateSummary();
+    });
+
+    document.getElementById("btn-send").addEventListener("click", async () => {
+      const customerName = document.getElementById("cliente-nombre").value.trim();
+      const statusEl = document.getElementById("status-msg");
+
+      if (!customerName) {
+        statusEl.style.color = "#b91c1c";
+        statusEl.textContent = "Escribe un nombre para el pedido antes de enviar.";
+        document.getElementById("cliente-nombre").focus();
+        return;
+      }
+
+      const items = MENU
+        .filter((item) => quantities[item.id] > 0)
+        .map((item) => ({
+          id: item.id,
+          category: item.category,
+          name: item.name,
+          price: item.price,
+          qty: quantities[item.id]
+        }));
+
+      if (!items.length) return;
+
+      const paymentMethod = document.querySelector('input[name="pago"]:checked').value;
+      const notes = document.getElementById("observaciones").value.trim();
+      const { subtotal, tipMode, tipPercent, tipAmount, total } = getTotals();
+
+      const sendBtn = document.getElementById("btn-send");
+      sendBtn.disabled = true;
+      statusEl.style.color = "#15803d";
+      statusEl.textContent = "Enviando pedido...";
+
+      try {
+        await addDoc(collection(db, "pedidos"), {
+          customerName,
+          items,
+          paymentMethod,
+          notes,
+          subtotal,
+          tipIncluded: tipAmount > 0,
+          tipMode,
+          tipPercent,
+          tipAmount,
+          total,
+          status: "pendiente",
+          createdAt: serverTimestamp()
+        });
+
+        for (const id of Object.keys(quantities)) quantities[id] = 0;
+        document.getElementById("cliente-nombre").value = "";
+        document.querySelector('input[name="propina-modo"][value="none"]').checked = true;
+        document.getElementById("tip-percent-input").value = "";
+        document.getElementById("tip-amount-input").value = "";
+        document.getElementById("observaciones").value = "";
+        updateSummary();
+        statusEl.style.color = "#15803d";
+        statusEl.textContent = `Pedido de ${customerName} enviado a cocina.`;
+      } catch (err) {
+        console.error(err);
+        statusEl.style.color = "#b91c1c";
+        statusEl.textContent = "Error al enviar. Revisa las reglas de Firestore.";
+        sendBtn.disabled = false;
+      }
+    });
+
+    renderMenu();
+    updateSummary();
+  </script>
+</body>
+</html>
