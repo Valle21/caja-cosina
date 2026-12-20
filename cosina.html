@@ -403,7 +403,9 @@
     });
 
     function formatItemTitle(it) {
-      const raw = (it.baseName || it.name || it.id || "Ítem").trim();
+      const raw = (it.baseName || it.name || it.id || "Ítem")
+        .split("[")[0]
+        .trim();
       if (it.category === "Mini hotcakes" && !raw.toLowerCase().startsWith("mini hotcakes")) {
         return `Mini hotcakes — ${raw}`;
       }
@@ -500,7 +502,6 @@
         const tipTxt = data.tipAmount ? `Propina: ${formatoCLP.format(data.tipAmount)}` : "Sin propina";
         const totalTxt = typeof data.total === "number" ? `Total: ${formatoCLP.format(data.total)}` : "";
 
-        // Vuelto solo visible en pendientes (antes de marcar como listo)
         let cashHtml = "";
         if (!esHistorial && data.paymentMethod === "Efectivo" && typeof data.cashReceived === "number") {
           const diff = typeof data.changeDue === "number" ? data.changeDue : data.cashReceived - (data.total || 0);
