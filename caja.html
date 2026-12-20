@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mini panqueques — Pedido</title>
+  <title>Carrito — Pedido</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -25,27 +25,73 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 168px;
+      padding-bottom: 172px;
     }
 
     .container {
-      max-width: 520px;
+      max-width: 960px;
       margin: 0 auto;
-      padding: 16px 18px 24px;
+      padding: 18px 20px 28px;
+    }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
     }
 
     h1 {
-      font-size: 1.35rem;
-      font-weight: 600;
-      margin: 0 0 14px;
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .badge-prov {
+      font-size: 0.82rem;
       color: var(--muted);
+      background: #f3f4f6;
+      padding: 4px 10px;
+      border-radius: 999px;
     }
 
     h2 {
       font-size: 1.15rem;
-      font-weight: 600;
+      font-weight: 700;
       margin: 22px 0 10px;
       color: var(--text);
+    }
+
+    .category-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: #1f2937;
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 5px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 680px) {
+      .menu-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .category-card {
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
     }
 
     .field-input {
@@ -68,18 +114,22 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 11px 0;
-      border-bottom: 1px solid #f3f4f6;
+      padding: 9px 0;
+      border-bottom: 1px solid #eceff3;
+    }
+
+    .item-row:last-child {
+      border-bottom: none;
     }
 
     .item-name {
-      font-size: 1.05rem;
+      font-size: 0.98rem;
       font-weight: 500;
       line-height: 1.25;
     }
 
     .item-price {
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       color: var(--muted);
       margin-top: 2px;
     }
@@ -87,7 +137,7 @@
     .stepper {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
@@ -118,7 +168,7 @@
     .qty {
       min-width: 18px;
       text-align: center;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 600;
       color: var(--muted);
     }
@@ -127,35 +177,55 @@
       color: var(--text);
     }
 
-    .section-block {
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
       margin-top: 22px;
+    }
+
+    @media (max-width: 680px) {
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-block {
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .section-block h2 {
+      margin-top: 0;
     }
 
     .payment-group,
     .tip-group {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px 18px;
-      margin-top: 10px;
+      gap: 10px 14px;
+      margin-top: 8px;
     }
 
     .radio-label {
       display: flex;
       align-items: center;
-      gap: 9px;
-      font-size: 1.02rem;
+      gap: 8px;
+      font-size: 0.98rem;
       cursor: pointer;
     }
 
     .radio-label input {
       accent-color: #111827;
-      width: 20px;
-      height: 20px;
+      width: 19px;
+      height: 19px;
       margin: 0;
     }
 
     .tip-custom-row {
-      margin-top: 12px;
+      margin-top: 10px;
       display: grid;
       grid-template-columns: 1fr auto;
       align-items: center;
@@ -175,8 +245,8 @@
 
     textarea {
       width: 100%;
-      min-height: 86px;
-      margin-top: 10px;
+      min-height: 82px;
+      margin-top: 6px;
       padding: 12px 14px;
       border: 1.5px solid #d1d5db;
       border-radius: 12px;
@@ -184,6 +254,7 @@
       font-size: 1rem;
       color: var(--text);
       resize: vertical;
+      background: #fff;
     }
 
     textarea::placeholder {
@@ -202,7 +273,7 @@
     }
 
     .checkout-inner {
-      max-width: 520px;
+      max-width: 960px;
       margin: 0 auto;
     }
 
@@ -287,10 +358,13 @@
 </head>
 <body>
   <main class="container">
-    <h1>Mini panqueques</h1>
+    <div class="header-row">
+      <h1>Caja — Carta</h1>
+      <span class="badge-prov">Carta provisional</span>
+    </div>
 
-    <section class="section-block" style="margin-top: 0;">
-      <h2 style="margin-top: 0;">Nombre del pedido</h2>
+    <section class="section-block" style="margin-bottom: 18px;">
+      <h2>Nombre del pedido</h2>
       <input
         type="text"
         id="cliente-nombre"
@@ -300,86 +374,84 @@
       />
     </section>
 
-    <h2>Carta</h2>
-    <div id="menu-items"></div>
+    <div class="menu-grid" id="menu-grid"></div>
 
-    <h2>Promociones</h2>
-    <div id="promo-items"></div>
+    <div class="bottom-grid">
+      <section class="section-block">
+        <h2>Forma de pago</h2>
+        <div class="payment-group">
+          <label class="radio-label">
+            <input type="radio" name="pago" value="Efectivo" checked />
+            Efectivo
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="pago" value="Transferencia" />
+            Transferencia
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="pago" value="Débito" />
+            Débito
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="pago" value="Crédito" />
+            Crédito
+          </label>
+        </div>
+      </section>
 
-    <section class="section-block">
-      <h2>Forma de pago</h2>
-      <div class="payment-group">
-        <label class="radio-label">
-          <input type="radio" name="pago" value="Efectivo" checked />
-          Efectivo
-        </label>
-        <label class="radio-label">
-          <input type="radio" name="pago" value="Transferencia" />
-          Transferencia
-        </label>
-        <label class="radio-label">
-          <input type="radio" name="pago" value="Débito" />
-          Débito
-        </label>
-        <label class="radio-label">
-          <input type="radio" name="pago" value="Crédito" />
-          Crédito
-        </label>
-      </div>
-    </section>
+      <section class="section-block">
+        <h2>Propina</h2>
+        <div class="tip-group">
+          <label class="radio-label">
+            <input type="radio" name="propina-modo" value="none" checked />
+            Sin propina
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="propina-modo" value="10" />
+            10%
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="propina-modo" value="percent" />
+            % manual
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="propina-modo" value="amount" />
+            Monto manual
+          </label>
+        </div>
 
-    <section class="section-block">
-      <h2>Propina</h2>
-      <div class="tip-group">
-        <label class="radio-label">
-          <input type="radio" name="propina-modo" value="none" checked />
-          Sin propina
-        </label>
-        <label class="radio-label">
-          <input type="radio" name="propina-modo" value="10" />
-          10%
-        </label>
-        <label class="radio-label">
-          <input type="radio" name="propina-modo" value="percent" />
-          % manual
-        </label>
-        <label class="radio-label">
-          <input type="radio" name="propina-modo" value="amount" />
-          Monto manual
-        </label>
-      </div>
+        <div id="wrap-tip-percent" class="tip-custom-row hidden">
+          <input
+            type="number"
+            id="tip-percent-input"
+            class="field-input"
+            min="0"
+            max="100"
+            step="0.5"
+            placeholder="Ej.: 5, 12, 15..."
+          />
+          <span class="tip-preview" id="tip-percent-preview">$0</span>
+        </div>
 
-      <div id="wrap-tip-percent" class="tip-custom-row hidden">
-        <input
-          type="number"
-          id="tip-percent-input"
-          class="field-input"
-          min="0"
-          max="100"
-          step="0.5"
-          placeholder="Ej.: 5, 12, 15..."
-        />
-        <span class="tip-preview" id="tip-percent-preview">\$0</span>
-      </div>
+        <div id="wrap-tip-amount" class="tip-custom-row hidden">
+          <input
+            type="number"
+            id="tip-amount-input"
+            class="field-input"
+            min="0"
+            step="100"
+            placeholder="Monto fijo en CLP (ej.: 1000)"
+          />
+          <span class="tip-preview" id="tip-amount-preview">$0</span>
+        </div>
+      </section>
+    </div>
 
-      <div id="wrap-tip-amount" class="tip-custom-row hidden">
-        <input
-          type="number"
-          id="tip-amount-input"
-          class="field-input"
-          min="0"
-          step="100"
-          placeholder="Monto fijo en CLP (ej.: 1000)"
-        />
-        <span class="tip-preview" id="tip-amount-preview">\$0</span>
-      </div>
-    </section>
-
-    <section class="section-block">
+    <section class="section-block" style="margin-top: 18px;">
       <h2>Observaciones</h2>
       <textarea
         id="observaciones"
-        placeholder="Ej.: sin azúcar, leche sin lactosa..."
+        placeholder="Ej.: sin azúcar, leche sin lactosa, sin hielo..."
       ></textarea>
     </section>
   </main>
@@ -389,11 +461,11 @@
       <div class="summary-line">
         <div>
           <div class="summary-count" id="count-label">Productos: 0</div>
-          <div class="summary-breakdown" id="breakdown-label">Subtotal: \$0 • Propina: \$0</div>
+          <div class="summary-breakdown" id="breakdown-label">Subtotal: $0 • Propina: $0</div>
         </div>
         <div class="summary-total-wrap">
           <span class="summary-label">TOTAL</span>
-          <span class="summary-total" id="total-label">\$0</span>
+          <span class="summary-total" id="total-label">$0</span>
         </div>
       </div>
       <div class="actions">
@@ -421,16 +493,79 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const MENU = [
-      { id: "azucar-flor", name: "Panqueque azúcar flor", price: 3700, section: "menu" },
-      { id: "dulce-leche", name: "Panqueque dulce de leche", price: 3900, section: "menu" },
-      { id: "chocolate", name: "Panqueque chocolate", price: 3900, section: "menu" },
-      { id: "caramelo", name: "Panqueque caramelo", price: 3900, section: "menu" },
-      { id: "frutilla", name: "Panqueque frutilla", price: 4200, section: "menu" },
-      { id: "arandano-platano", name: "Panqueque arándano-plátano", price: 4400, section: "menu" },
-      { id: "frutilla-platano", name: "Panqueque frutilla-plátano", price: 4400, section: "menu" },
-      { id: "oferta-dia", name: "Oferta del día", price: 4990, section: "promo" }
+    const CATEGORIAS = [
+      {
+        category: "Café helados",
+        items: [
+          { id: "iced", name: "iced", price: 4200 },
+          { id: "cafe-helado", name: "café helado", price: 4600 }
+        ]
+      },
+      {
+        category: "Café calientes",
+        items: [
+          { id: "espresso-corto", name: "Café Espresso Corto", price: 2900 },
+          { id: "americano", name: "Café americano", price: 2900 },
+          { id: "cortado", name: "Café Cortado", price: 3300 },
+          { id: "capuccino", name: "Capuccino", price: 3400 },
+          { id: "mokaccino", name: "Mokaccino", price: 3400 },
+          { id: "latte-macchiato", name: "Latte Macchiato", price: 3400 },
+          { id: "chocolate", name: "Chocolate", price: 2900 },
+          { id: "chocolate-con-leche", name: "Chocolate con leche", price: 3400 },
+          { id: "capuchino-vainilla", name: "Capuchino Vainilla", price: 3400 }
+        ]
+      },
+      {
+        category: "Té y bebidas",
+        items: [
+          { id: "te", name: "té", price: 2500 },
+          { id: "bebida", name: "bebida", price: 2000 }
+        ]
+      },
+      {
+        category: "Pan de queso",
+        items: [
+          { id: "pan-queso-6", name: "pan queso 6 unidades", price: 3500 }
+        ]
+      },
+      {
+        category: "Jugos naturales",
+        items: [
+          { id: "jugo-frambuesa", name: "frambuesa", price: 3990 },
+          { id: "jugo-frutilla", name: "frutilla", price: 3990 },
+          { id: "jugo-arandano", name: "arandano", price: 3990 }
+        ]
+      },
+      {
+        category: "Mini hotcakes",
+        items: [
+          { id: "hotcakes-azucar", name: "azucar", price: 3800 },
+          { id: "hotcakes-salsa", name: "salsa", price: 4200 },
+          { id: "hotcakes-salsa-1-fruta", name: "con salsa y una fruta", price: 4600 },
+          { id: "hotcakes-salsa-2-frutas", name: "con salsa y 2 frutas", price: 4800 },
+          { id: "hotcakes-salsa-crema-2-frutas", name: "salsa, crema y 2 frutas", price: 5200 }
+        ]
+      },
+      {
+        category: "Mini brownie",
+        items: [
+          { id: "brownie-azucar-salsa-choc", name: "azucar y salsa de chocolate", price: 3900 },
+          { id: "brownie-azucar-salsa-choc-frutilla", name: "azucar y salsa de chocolate y frutilla", price: 4200 }
+        ]
+      },
+      {
+        category: "Combos",
+        items: [
+          { id: "combo-del-dia", name: "café americano o té o bebida + del dia", price: 5990 },
+          { id: "combo-kuchen", name: "café americano o té o bebida + kuchen", price: 5990 },
+          { id: "combo-bolleria", name: "café americano o té o bebida + canasto o rollo de canela etc, media luna", price: 5990 }
+        ]
+      }
     ];
+
+    const MENU = CATEGORIAS.flatMap((cat) =>
+      cat.items.map((item) => ({ ...item, category: cat.category }))
+    );
 
     const quantities = Object.fromEntries(MENU.map((item) => [item.id, 0]));
     const fmtCLP = new Intl.NumberFormat("es-CL", {
@@ -439,20 +574,25 @@
       maximumFractionDigits: 0
     });
 
-    function renderList(containerId, items) {
-      const container = document.getElementById(containerId);
-      container.innerHTML = items.map((item) => `
-        <div class="item-row">
-          <div>
-            <div class="item-name">${item.name}</div>
-            <div class="item-price">${fmtCLP.format(item.price)}</div>
-          </div>
-          <div class="stepper">
-            <button type="button" class="btn-step" data-action="dec" data-id="${item.id}" aria-label="Restar ${item.name}">−</button>
-            <span class="qty" id="qty-${item.id}">0</span>
-            <button type="button" class="btn-step plus" data-action="inc" data-id="${item.id}" aria-label="Sumar ${item.name}">+</button>
-          </div>
-        </div>
+    function renderMenu() {
+      const grid = document.getElementById("menu-grid");
+      grid.innerHTML = CATEGORIAS.map((cat) => `
+        <section class="category-card">
+          <div class="category-title">${cat.category}</div>
+          ${cat.items.map((item) => `
+            <div class="item-row">
+              <div>
+                <div class="item-name">${item.name}</div>
+                <div class="item-price">${fmtCLP.format(item.price)}</div>
+              </div>
+              <div class="stepper">
+                <button type="button" class="btn-step" data-action="dec" data-id="${item.id}" aria-label="Restar ${item.name}">−</button>
+                <span class="qty" id="qty-${item.id}">0</span>
+                <button type="button" class="btn-step plus" data-action="inc" data-id="${item.id}" aria-label="Sumar ${item.name}">+</button>
+              </div>
+            </div>
+          `).join("")}
+        </section>
       `).join("");
     }
 
@@ -514,7 +654,7 @@
         tipMode === "10" ? `Propina 10%: ${fmtCLP.format(tipAmount)}` :
         tipMode === "percent" ? `Propina ${tipPercent}%: ${fmtCLP.format(tipAmount)}` :
         tipMode === "amount" ? `Propina fija: ${fmtCLP.format(tipAmount)}` :
-        "Propina: \$0";
+        "Propina: $0";
 
       document.getElementById("count-label").textContent = `Productos: ${totalCount}`;
       document.getElementById("breakdown-label").textContent = `Subtotal: ${fmtCLP.format(subtotal)} • ${propinaLabel}`;
@@ -564,6 +704,7 @@
         .filter((item) => quantities[item.id] > 0)
         .map((item) => ({
           id: item.id,
+          category: item.category,
           name: item.name,
           price: item.price,
           qty: quantities[item.id]
@@ -613,8 +754,7 @@
       }
     });
 
-    renderList("menu-items", MENU.filter((i) => i.section === "menu"));
-    renderList("promo-items", MENU.filter((i) => i.section === "promo"));
+    renderMenu();
     updateSummary();
   </script>
 </body>
