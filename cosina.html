@@ -487,10 +487,9 @@
                   if (d.variety) {
                     return `<div class="sub-detail">• #${i + 1}: ${d.variety} • ${d.milk || "Leche normal"}</div>`;
                   }
-                  const info = [
-                    d.sauce ? `Salsa: ${d.sauce}` : "",
-                    d.fruits?.length ? `Frutas: ${d.fruits.join(", ")}` : ""
-                  ].filter(Boolean).join(" • ");
+                  const salsa = d.sauce || d.topping || "";
+                  const frutas = Array.isArray(d.fruits) && d.fruits.length ? `Frutas: ${d.fruits.join(", ")}` : "";
+                  const info = [salsa ? `Salsa: ${salsa}` : "", frutas].filter(Boolean).join(" • ");
                   return `<div class="sub-detail">• #${i + 1}: ${info || "Sin salsa extra"}</div>`;
                 }).join("");
                 return `<li><span class="qty-badge">${it.qty || 1}x</span><div><div>${title}</div>${subLines}</div></li>`;
