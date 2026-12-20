@@ -165,6 +165,12 @@
       color: var(--muted);
     }
 
+    .sub-detail {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      margin-top: 3px;
+    }
+
     .btn-expand {
       background: #334155;
       color: #f8fafc;
@@ -210,6 +216,21 @@
       flex-wrap: wrap;
       gap: 12px;
       font-weight: 700;
+    }
+
+    .cash-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 1.05rem;
+      color: #86efac;
+      font-weight: 700;
+    }
+
+    .cash-box.warn {
+      color: #fca5a5;
+      border-color: #991b1b;
     }
 
     .notas {
@@ -381,6 +402,14 @@
       render();
     });
 
+    function formatItemTitle(it) {
+      const raw = (it.baseName || it.name || it.id || "Ítem").trim();
+      if (it.category === "Mini hotcakes" && !raw.toLowerCase().startsWith("mini hotcakes")) {
+        return `Mini hotcakes — ${raw}`;
+      }
+      return raw;
+    }
+
     function updateSummaryCards() {
       let total = 0;
       let propinas = 0;
@@ -449,16 +478,38 @@
         const isExpanded = expandedId === id;
 
         const itemsHtml = Array.isArray(data.items)
-          ? data.items.map((it) => `
-              <li>
-                <span class="qty-badge">${it.qty || 1}x</span>
-                <span>${it.name || it.id || "Ítem"}</span>
-              </li>
-            `).join("")
+          ? data.items.map((it) => {
+              const title = formatItemTitle(it);
+              if (Array.isArray(it.details) && it.details.length) {
+                const subLines = it.details.map((d, i) => {
+                  if (d.variety) {
+                    return `<div class="sub-detail">• #${i + 1}: ${d.variety} • ${d.milk || "Leche normal"}</div>`;
+                  }
+                  const info = [
+                    d.sauce ? `Salsa: ${d.sauce}` : "",
+                    d.fruits?.length ? `Frutas: ${d.fruits.join(", ")}` : ""
+                  ].filter(Boolean).join(" • ");
+                  return `<div class="sub-detail">• #${i + 1}: ${info || "Sin salsa extra"}</div>`;
+                }).join("");
+                return `<li><span class="qty-badge">${it.qty || 1}x</span><div><div>${title}</div>${subLines}</div></li>`;
+              }
+              return `<li><span class="qty-badge">${it.qty || 1}x</span><span>${title}</span></li>`;
+            }).join("")
           : "";
 
         const tipTxt = data.tipAmount ? `Propina: ${formatoCLP.format(data.tipAmount)}` : "Sin propina";
         const totalTxt = typeof data.total === "number" ? `Total: ${formatoCLP.format(data.total)}` : "";
+
+        // Vuelto solo visible en pendientes (antes de marcar como listo)
+        let cashHtml = "";
+        if (!esHistorial && data.paymentMethod === "Efectivo" && typeof data.cashReceived === "number") {
+          const diff = typeof data.changeDue === "number" ? data.changeDue : data.cashReceived - (data.total || 0);
+          if (diff < 0) {
+            cashHtml = `<div class="cash-box warn">Efectivo: ${formatoCLP.format(data.cashReceived)} • Faltan: ${formatoCLP.format(Math.abs(diff))}</div>`;
+          } else {
+            cashHtml = `<div class="cash-box">Efectivo: ${formatoCLP.format(data.cashReceived)} • Vuelto: ${formatoCLP.format(diff)}</div>`;
+          }
+        }
 
         const div = document.createElement("div");
         div.className = `ticket${esHistorial ? " done" : ""}${isExpanded ? " expanded" : ""}`;
@@ -476,6 +527,7 @@
               ${totalTxt ? `<span>${totalTxt}</span>` : ""}
               <span>• ${tipTxt}</span>
             </div>
+            ${cashHtml}
             ${data.notes ? `<div class="notas"><strong>Nota:</strong> ${data.notes}</div>` : ""}
           </div>
           <div class="ticket-actions">
