@@ -28,13 +28,13 @@
       padding-bottom: 184px;
     }
 
-    /* Post-it laterales en los bordes blancos (solo escritorio ancho) */
+    /* Post-it laterales en los bordes blancos */
     .postit-rail {
       position: fixed;
       top: 92px;
       width: 196px;
       display: grid;
-      gap: 16px;
+      gap: 14px;
       z-index: 20;
       pointer-events: none;
     }
@@ -44,11 +44,11 @@
 
     .postit {
       border-radius: 4px 4px 14px 4px;
-      padding: 13px 14px;
+      padding: 12px 13px;
       box-shadow: 0 10px 22px rgba(15, 23, 42, 0.14);
       border-top: 10px solid rgba(0, 0, 0, 0.07);
-      font-size: 0.85rem;
-      line-height: 1.38;
+      font-size: 0.84rem;
+      line-height: 1.36;
       color: #1f2937;
     }
 
@@ -62,9 +62,14 @@
       transform: rotate(2deg);
     }
 
+    .postit-mint {
+      background: #bbf7d0;
+      transform: rotate(-1.6deg);
+    }
+
     .postit-title {
       font-weight: 800;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       margin: 0 0 6px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -86,17 +91,18 @@
         max-width: 1020px;
         margin: 0 auto 12px;
         padding: 0 18px;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         pointer-events: auto;
       }
 
       .postit-yellow,
-      .postit-pink {
+      .postit-pink,
+      .postit-mint {
         transform: none;
       }
     }
 
-    @media (max-width: 560px) {
+    @media (max-width: 680px) {
       .postit-rail {
         grid-template-columns: 1fr;
       }
@@ -737,6 +743,16 @@
         <li>Frambuesa</li>
       </ul>
     </div>
+    <div class="postit postit-mint">
+      <div class="postit-title">Combos</div>
+      <ul>
+        <li>Bebida / Té / Café</li>
+        <li>Canasto de manzana</li>
+        <li>Rollo de canela</li>
+        <li>Media luna</li>
+        <li>Kuchen</li>
+      </ul>
+    </div>
   </aside>
 
   <aside class="postit-rail postit-right" aria-hidden="true">
@@ -967,6 +983,14 @@
       "Plátano"
     ];
 
+    const COMBO_DRINKS = ["Bebida", "Té", "Café"];
+    const COMBO_ACCOMPANIMENTS = [
+      "Canasto de manzana",
+      "Rollo de canela",
+      "Media luna",
+      "Kuchen"
+    ];
+
     const CATEGORIAS_BASE = [
       {
         category: "Café helados",
@@ -1030,14 +1054,14 @@
       {
         category: "Combos",
         items: [
-          { id: "combo-del-dia", name: "café americano o té o bebida + del dia", price: 5990 },
-          { id: "combo-kuchen", name: "café americano o té o bebida + kuchen", price: 5990 },
-          { id: "combo-bolleria", name: "café americano o té o bebida + canasto o rollo de canela etc, media luna", price: 5990 }
+          { id: "combo-del-dia", name: "café americano o té o bebida + del dia", price: 5990, customType: "combo" },
+          { id: "combo-kuchen", name: "café americano o té o bebida + kuchen", price: 5990, customType: "combo" },
+          { id: "combo-bolleria", name: "café americano o té o bebida + canasto o rollo de canela etc, media luna", price: 5990, customType: "combo" }
         ]
       }
     ];
 
-    let customItemsByCategory = {}; // { [category]: [ { id, name, price } ] }
+    let customItemsByCategory = {};
     let MENU = [];
     const quantities = {};
     const unitDetails = {};
@@ -1104,7 +1128,14 @@
       const q = quantities[item.id];
       if (!unitDetails[item.id]) unitDetails[item.id] = [];
       while (unitDetails[item.id].length < q) {
-        unitDetails[item.id].push({ variety: "", milk: "Leche normal", sauce: "", fruits: [] });
+        unitDetails[item.id].push({
+          variety: "",
+          milk: "Leche normal",
+          sauce: "",
+          fruits: [],
+          drink: "",
+          accompaniment: ""
+        });
       }
       if (unitDetails[item.id].length > q) {
         unitDetails[item.id].length = q;
@@ -1119,6 +1150,9 @@
         const sauceOk = !item.needsSauce || Boolean(detail?.sauce);
         const fruitsOk = !item.fruitLimit || (Array.isArray(detail?.fruits) && detail.fruits.length === item.fruitLimit);
         return sauceOk && fruitsOk;
+      }
+      if (item.customType === "combo") {
+        return Boolean(detail?.drink) && Boolean(detail?.accompaniment);
       }
       return true;
     }
@@ -1142,6 +1176,38 @@
                 <select class="field-select" data-custom-milk="${item.id}" data-index="${idx}">
                   ${ICED_MILKS.map((m) => `<option value="${m}" ${d.milk === m ? "selected" : ""}>${m}</option>`).join("")}
                 </select>
+              </div>
+            </div>
+          `;
+        }
+
+        if (item.customType === "combo") {
+          return `
+            <div class="unit-box">
+              <div class="unit-label">Combo #${idx + 1}</div>
+              <span class="sub-label">Bebida / líquido (elige 1):</span>
+              <div class="chips-grid">
+                ${COMBO_DRINKS.map((dr) => `
+                  <button
+                    type="button"
+                    class="chip-btn ${d.drink === dr ? "active" : ""}"
+                    data-combo-drink="${item.id}"
+                    data-index="${idx}"
+                    data-value="${dr}"
+                  >${dr}</button>
+                `).join("")}
+              </div>
+              <span class="sub-label">Acompañamiento (elige 1):</span>
+              <div class="chips-grid">
+                ${COMBO_ACCOMPANIMENTS.map((ac) => `
+                  <button
+                    type="button"
+                    class="chip-btn ${d.accompaniment === ac ? "active" : ""}"
+                    data-combo-acc="${item.id}"
+                    data-index="${idx}"
+                    data-value="${ac}"
+                  >${ac}</button>
+                `).join("")}
               </div>
             </div>
           `;
@@ -1572,6 +1638,32 @@
         return;
       }
 
+      const drinkBtn = e.target.closest("[data-combo-drink]");
+      if (drinkBtn) {
+        const id = drinkBtn.dataset.comboDrink;
+        const idx = Number(drinkBtn.dataset.index);
+        const val = drinkBtn.dataset.value;
+        const detail = unitDetails[id]?.[idx];
+        if (!detail) return;
+        detail.drink = detail.drink === val ? "" : val;
+        renderMenu();
+        updateSummary();
+        return;
+      }
+
+      const accBtn = e.target.closest("[data-combo-acc]");
+      if (accBtn) {
+        const id = accBtn.dataset.comboAcc;
+        const idx = Number(accBtn.dataset.index);
+        const val = accBtn.dataset.value;
+        const detail = unitDetails[id]?.[idx];
+        if (!detail) return;
+        detail.accompaniment = detail.accompaniment === val ? "" : val;
+        renderMenu();
+        updateSummary();
+        return;
+      }
+
       const cashPreset = e.target.closest("[data-cash]");
       if (cashPreset) {
         const { total } = getTotals();
@@ -1655,9 +1747,12 @@
             renderMenu();
             updateSummary();
             statusEl.style.color = "#b91c1c";
-            statusEl.textContent = item.customType === "iced"
-              ? "Completa el tipo y la leche de cada iced antes de enviar."
-              : "Completa la salsa y las frutas de cada mini hotcakes antes de enviar.";
+            statusEl.textContent =
+              item.customType === "iced"
+                ? "Completa el tipo y la leche de cada iced antes de enviar."
+                : item.customType === "combo"
+                  ? "Completa la bebida y el acompañamiento de cada combo antes de enviar."
+                  : "Completa la salsa y las frutas de cada mini hotcakes antes de enviar.";
             document.getElementById(`customizer-${item.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
             return;
           }
