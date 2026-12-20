@@ -25,7 +25,62 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 176px;
+      padding-bottom: 184px;
+    }
+
+    /* Post-it laterales en los bordes blancos (solo escritorio ancho) */
+    .postit-rail {
+      position: fixed;
+      top: 92px;
+      width: 196px;
+      display: grid;
+      gap: 16px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .postit-left { left: 16px; }
+    .postit-right { right: 16px; }
+
+    .postit {
+      border-radius: 4px 4px 14px 4px;
+      padding: 13px 14px;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.14);
+      border-top: 10px solid rgba(0, 0, 0, 0.07);
+      font-size: 0.85rem;
+      line-height: 1.38;
+      color: #1f2937;
+    }
+
+    .postit-yellow {
+      background: #fef08a;
+      transform: rotate(-2.2deg);
+    }
+
+    .postit-pink {
+      background: #fbcfe8;
+      transform: rotate(2deg);
+    }
+
+    .postit-title {
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin: 0 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .postit ul {
+      margin: 0;
+      padding-left: 16px;
+    }
+
+    .postit li {
+      margin-bottom: 3px;
+    }
+
+    @media (max-width: 1420px) {
+      .postit-rail { display: none; }
     }
 
     .container {
@@ -319,6 +374,47 @@
       margin: 0;
     }
 
+    .cash-box {
+      margin-top: 12px;
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .cash-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .cash-preset-btn {
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      color: #111827;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cash-preset-btn:hover {
+      background: #e5e7eb;
+    }
+
+    .change-line {
+      margin-top: 8px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+
+    .change-line.insufficient {
+      color: #b91c1c;
+    }
+
     .tip-custom-row {
       margin-top: 10px;
       display: grid;
@@ -365,6 +461,7 @@
       backdrop-filter: blur(8px);
       border-top: 1px solid var(--border);
       padding: 12px 18px 16px;
+      z-index: 50;
     }
 
     .checkout-inner {
@@ -562,6 +659,33 @@
   </style>
 </head>
 <body>
+  <!-- Post-it en bordes laterales -->
+  <aside class="postit-rail postit-left" aria-hidden="true">
+    <div class="postit postit-yellow">
+      <div class="postit-title">Salsas</div>
+      <ul>
+        <li>Caramelo</li>
+        <li>Chocolate</li>
+        <li>Crema de avellana</li>
+        <li>Frutilla</li>
+        <li>Pistachos</li>
+        <li>Dulce de leche</li>
+        <li>Frambuesa</li>
+      </ul>
+    </div>
+  </aside>
+
+  <aside class="postit-rail postit-right" aria-hidden="true">
+    <div class="postit postit-pink">
+      <div class="postit-title">Frutas</div>
+      <ul>
+        <li>Frutilla</li>
+        <li>Arándano</li>
+        <li>Plátano</li>
+      </ul>
+    </div>
+  </aside>
+
   <main class="container">
     <div class="header-row">
       <div class="header-left">
@@ -604,6 +728,25 @@
             <input type="radio" name="pago" value="Crédito" />
             Crédito
           </label>
+        </div>
+
+        <div id="cash-box" class="cash-box">
+          <label class="sub-label" for="cash-received-input" style="margin-top: 0;">Efectivo recibido (CLP):</label>
+          <input
+            type="number"
+            id="cash-received-input"
+            class="field-input"
+            min="0"
+            step="100"
+            placeholder="Ej.: 10000, 20000..."
+          />
+          <div class="cash-presets">
+            <button type="button" class="cash-preset-btn" data-cash="exact">Justo</button>
+            <button type="button" class="cash-preset-btn" data-cash="5000">$5.000</button>
+            <button type="button" class="cash-preset-btn" data-cash="10000">$10.000</button>
+            <button type="button" class="cash-preset-btn" data-cash="20000">$20.000</button>
+          </div>
+          <div id="change-line" class="change-line">Vuelto: $0</div>
         </div>
       </section>
 
@@ -744,7 +887,7 @@
       "Not Milk"
     ];
 
-    const HOTCAKE_TOPPINGS = [
+    const HOTCAKE_SAUCES = [
       "Caramelo",
       "Chocolate",
       "Crema de avellana",
@@ -806,11 +949,11 @@
       {
         category: "Mini hotcakes",
         items: [
-          { id: "hotcakes-azucar", name: "azucar", price: 3800, customType: "hotcake", needsTopping: false, fruitLimit: 0 },
-          { id: "hotcakes-salsa", name: "salsa", price: 4200, customType: "hotcake", needsTopping: true, fruitLimit: 0 },
-          { id: "hotcakes-salsa-1-fruta", name: "con salsa y una fruta", price: 4600, customType: "hotcake", needsTopping: true, fruitLimit: 1 },
-          { id: "hotcakes-salsa-2-frutas", name: "con salsa y 2 frutas", price: 4800, customType: "hotcake", needsTopping: true, fruitLimit: 2 },
-          { id: "hotcakes-salsa-crema-2-frutas", name: "salsa, crema y 2 frutas", price: 5200, customType: "hotcake", needsTopping: true, fruitLimit: 2 }
+          { id: "hotcakes-azucar", name: "azucar", price: 3800, customType: "hotcake", needsSauce: false, fruitLimit: 0 },
+          { id: "hotcakes-salsa", name: "salsa", price: 4200, customType: "hotcake", needsSauce: true, fruitLimit: 0 },
+          { id: "hotcakes-salsa-1-fruta", name: "con salsa y una fruta", price: 4600, customType: "hotcake", needsSauce: true, fruitLimit: 1 },
+          { id: "hotcakes-salsa-2-frutas", name: "con salsa y 2 frutas", price: 4800, customType: "hotcake", needsSauce: true, fruitLimit: 2 },
+          { id: "hotcakes-salsa-crema-2-frutas", name: "salsa, crema y 2 frutas", price: 5200, customType: "hotcake", needsSauce: true, fruitLimit: 2 }
         ]
       },
       {
@@ -848,12 +991,19 @@
       maximumFractionDigits: 0
     });
 
+    function getKitchenItemName(item) {
+      if (item.category === "Mini hotcakes") {
+        return `Mini hotcakes — ${item.name}`;
+      }
+      return item.name;
+    }
+
     function syncUnitDetailsForItem(item) {
       if (!item.customType) return;
       const q = quantities[item.id];
       if (!unitDetails[item.id]) unitDetails[item.id] = [];
       while (unitDetails[item.id].length < q) {
-        unitDetails[item.id].push({ variety: "", milk: "Leche normal", topping: "", fruits: [] });
+        unitDetails[item.id].push({ variety: "", milk: "Leche normal", sauce: "", fruits: [] });
       }
       if (unitDetails[item.id].length > q) {
         unitDetails[item.id].length = q;
@@ -865,9 +1015,9 @@
         return Boolean(detail?.variety) && Boolean(detail?.milk);
       }
       if (item.customType === "hotcake") {
-        const toppingOk = !item.needsTopping || Boolean(detail?.topping);
+        const sauceOk = !item.needsSauce || Boolean(detail?.sauce);
         const fruitsOk = !item.fruitLimit || (Array.isArray(detail?.fruits) && detail.fruits.length === item.fruitLimit);
-        return toppingOk && fruitsOk;
+        return sauceOk && fruitsOk;
       }
       return true;
     }
@@ -896,17 +1046,17 @@
           `;
         }
 
-        const toppingHtml = item.needsTopping ? `
-          <span class="sub-label">Topping (elige 1):</span>
+        const sauceHtml = item.needsSauce ? `
+          <span class="sub-label">Salsa (elige 1):</span>
           <div class="chips-grid">
-            ${HOTCAKE_TOPPINGS.map((top) => `
+            ${HOTCAKE_SAUCES.map((s) => `
               <button
                 type="button"
-                class="chip-btn ${d.topping === top ? "active" : ""}"
-                data-hotcake-topping="${item.id}"
+                class="chip-btn ${d.sauce === s ? "active" : ""}"
+                data-hotcake-sauce="${item.id}"
                 data-index="${idx}"
-                data-value="${top}"
-              >${top}</button>
+                data-value="${s}"
+              >${s}</button>
             `).join("")}
           </div>
         ` : "";
@@ -933,7 +1083,7 @@
         return `
           <div class="unit-box">
             <div class="unit-label">Mini hotcakes #${idx + 1}</div>
-            ${toppingHtml || '<div class="item-price">Solo azúcar flor (sin topping extra).</div>'}
+            ${sauceHtml || '<div class="item-price">Solo azúcar flor (sin salsa extra).</div>'}
             ${fruitsHtml}
           </div>
         `;
@@ -975,7 +1125,8 @@
     }
 
     function formatItemLabel(item) {
-      if (!item.customType) return item.name;
+      const kitchenBase = getKitchenItemName(item);
+      if (!item.customType) return kitchenBase;
       const details = unitDetails[item.id] || [];
       const parts = details.map((d) => {
         if (item.customType === "iced") {
@@ -984,11 +1135,11 @@
           return `${tipo} (${leche})`;
         }
         const extras = [];
-        if (d.topping) extras.push(d.topping);
-        if (d.fruits?.length) extras.push(`frutas: ${d.fruits.join(", ")}`);
-        return extras.length ? `${item.name} (${extras.join(" + ")})` : item.name;
+        if (d.sauce) extras.push(`Salsa: ${d.sauce}`);
+        if (d.fruits?.length) extras.push(`Frutas: ${d.fruits.join(", ")}`);
+        return extras.length ? `${kitchenBase} (${extras.join(" + ")})` : kitchenBase;
       });
-      return `${item.name} [${parts.join(" | ")}]`;
+      return `${kitchenBase} [${parts.join(" | ")}]`;
     }
 
     function updateMenuLabelsOnScreen() {
@@ -999,6 +1150,10 @@
         if (priceEl) priceEl.textContent = fmtCLP.format(item.price);
       }
       updateSummary();
+    }
+
+    function getPaymentMethod() {
+      return document.querySelector('input[name="pago"]:checked').value;
     }
 
     function getTipMode() {
@@ -1038,12 +1193,38 @@
       }
 
       const total = subtotal + tipAmount;
-      return { totalCount, subtotal, tipMode, tipPercent, tipAmount, total };
+      const paymentMethod = getPaymentMethod();
+      const rawCash = parseFloat(document.getElementById("cash-received-input").value);
+      const cashReceived = paymentMethod === "Efectivo" && Number.isFinite(rawCash) && rawCash >= 0 ? Math.round(rawCash) : null;
+      const changeDue = cashReceived !== null ? cashReceived - total : null;
+
+      return { totalCount, subtotal, tipMode, tipPercent, tipAmount, total, paymentMethod, cashReceived, changeDue };
+    }
+
+    function updateCashUI(total, paymentMethod, cashReceived, changeDue) {
+      const cashBox = document.getElementById("cash-box");
+      cashBox.classList.toggle("hidden", paymentMethod !== "Efectivo");
+      if (paymentMethod !== "Efectivo") return;
+
+      const changeEl = document.getElementById("change-line");
+      if (cashReceived === null || total === 0) {
+        changeEl.textContent = "Vuelto: $0";
+        changeEl.classList.remove("insufficient");
+        return;
+      }
+
+      if (changeDue < 0) {
+        changeEl.textContent = `Faltan: ${fmtCLP.format(Math.abs(changeDue))}`;
+        changeEl.classList.add("insufficient");
+      } else {
+        changeEl.textContent = `Vuelto: ${fmtCLP.format(changeDue)}`;
+        changeEl.classList.remove("insufficient");
+      }
     }
 
     function updateSummary() {
       syncTipInputsVisibility();
-      const { totalCount, subtotal, tipMode, tipPercent, tipAmount, total } = getTotals();
+      const { totalCount, subtotal, tipMode, tipPercent, tipAmount, total, paymentMethod, cashReceived, changeDue } = getTotals();
 
       for (const item of MENU) {
         const q = quantities[item.id];
@@ -1067,6 +1248,8 @@
       document.getElementById("breakdown-label").textContent = `Subtotal: ${fmtCLP.format(subtotal)} • ${propinaLabel}`;
       document.getElementById("total-label").textContent = fmtCLP.format(total);
       document.getElementById("btn-send").disabled = totalCount === 0;
+
+      updateCashUI(total, paymentMethod, cashReceived, changeDue);
     }
 
     // Escuchar nombres y precios guardados en Firestore en tiempo real
@@ -1206,14 +1389,14 @@
         return;
       }
 
-      const topBtn = e.target.closest("[data-hotcake-topping]");
-      if (topBtn) {
-        const id = topBtn.dataset.hotcakeTopping;
-        const idx = Number(topBtn.dataset.index);
-        const val = topBtn.dataset.value;
+      const sauceBtn = e.target.closest("[data-hotcake-sauce]");
+      if (sauceBtn) {
+        const id = sauceBtn.dataset.hotcakeSauce;
+        const idx = Number(sauceBtn.dataset.index);
+        const val = sauceBtn.dataset.value;
         const detail = unitDetails[id]?.[idx];
         if (!detail) return;
-        detail.topping = detail.topping === val ? "" : val;
+        detail.sauce = detail.sauce === val ? "" : val;
         renderMenu();
         updateSummary();
         return;
@@ -1239,6 +1422,16 @@
         }
         detail.fruits = Array.from(current);
         renderMenu();
+        updateSummary();
+        return;
+      }
+
+      const cashPreset = e.target.closest("[data-cash]");
+      if (cashPreset) {
+        const { total } = getTotals();
+        const preset = cashPreset.dataset.cash;
+        const input = document.getElementById("cash-received-input");
+        input.value = preset === "exact" ? total : preset;
         updateSummary();
       }
     });
@@ -1268,6 +1461,10 @@
       }
     });
 
+    document.querySelectorAll('input[name="pago"]').forEach((radio) => {
+      radio.addEventListener("change", updateSummary);
+    });
+    document.getElementById("cash-received-input").addEventListener("input", updateSummary);
     document.querySelectorAll('input[name="propina-modo"]').forEach((radio) => {
       radio.addEventListener("change", updateSummary);
     });
@@ -1280,6 +1477,7 @@
         unitDetails[id] = [];
       }
       document.getElementById("cliente-nombre").value = "";
+      document.getElementById("cash-received-input").value = "";
       document.querySelector('input[name="propina-modo"][value="none"]').checked = true;
       document.getElementById("tip-percent-input").value = "";
       document.getElementById("tip-amount-input").value = "";
@@ -1313,7 +1511,7 @@
             statusEl.style.color = "#b91c1c";
             statusEl.textContent = item.customType === "iced"
               ? "Completa el tipo y la leche de cada iced antes de enviar."
-              : "Completa el topping y las frutas de cada mini hotcakes antes de enviar.";
+              : "Completa la salsa y las frutas de cada mini hotcakes antes de enviar.";
             document.getElementById(`customizer-${item.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
             return;
           }
@@ -1324,15 +1522,14 @@
         id: item.id,
         category: item.category,
         name: formatItemLabel(item),
-        baseName: item.name,
+        baseName: getKitchenItemName(item),
         price: item.price,
         qty: quantities[item.id],
         details: item.customType ? unitDetails[item.id] : null
       }));
 
-      const paymentMethod = document.querySelector('input[name="pago"]:checked').value;
       const notes = document.getElementById("observaciones").value.trim();
-      const { subtotal, tipMode, tipPercent, tipAmount, total } = getTotals();
+      const { subtotal, tipMode, tipPercent, tipAmount, total, paymentMethod, cashReceived, changeDue } = getTotals();
 
       const sendBtn = document.getElementById("btn-send");
       sendBtn.disabled = true;
@@ -1344,6 +1541,8 @@
           customerName,
           items,
           paymentMethod,
+          cashReceived,
+          changeDue,
           notes,
           subtotal,
           tipIncluded: tipAmount > 0,
@@ -1360,6 +1559,7 @@
           unitDetails[id] = [];
         }
         document.getElementById("cliente-nombre").value = "";
+        document.getElementById("cash-received-input").value = "";
         document.querySelector('input[name="propina-modo"][value="none"]').checked = true;
         document.getElementById("tip-percent-input").value = "";
         document.getElementById("tip-amount-input").value = "";
